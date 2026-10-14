@@ -12,6 +12,13 @@ function mergeClients(groups){
     merged.trafficMetricsAvailable=merged.trafficMetricsAvailable&&row.trafficMetricsAvailable===true;
     if(typeof row.trafficUsedBytes==='string'&&/^\d{1,30}$/.test(row.trafficUsedBytes))merged.trafficUsedBytes=(BigInt(merged.trafficUsedBytes)+BigInt(row.trafficUsedBytes)).toString();
     else merged.trafficMetricsAvailable=false;
+    if(merged.trafficLimitGb>0&&merged.trafficMetricsAvailable){
+      const quotaBytes=BigInt(Math.floor(merged.trafficLimitGb*1000000000));
+      if(BigInt(merged.trafficUsedBytes)>=quotaBytes){
+        merged.clusterQuotaExceeded=true;
+        if(merged.status==='ACTIVE')merged.clusterSyncStatus='quota-exhausted-pending-sync';
+      }
+    }
     if(merged.name!==row.name||merged.status!==row.status||merged.expiresAt!==row.expiresAt)merged.clusterSyncStatus='diverged';
     if(row.clusterSubscriptionUrl)merged.subscriptionUrl=row.clusterSubscriptionUrl;
     if(merged.subscriptionUrl?.includes('/cluster-sub/'))merged.profileBundleUrl=merged.subscriptionUrl.replace('/cluster-sub/','/cluster-profile/');
@@ -89,18 +96,33 @@ async function clusterClients(request,nodes,verify,transport,journal){
     const id=request.args[0];
     if(typeof id!=='string')throw Error('A client ID is required');
     const affected=prepared.filter(item=>item.rows.some(row=>row.id===id));
-    if(request.method==='updateClient'&&request.args[1].trafficLimitGb>0&&affected.length>1)throw Error('Shared multi-node quota enforcement is incomplete; use unlimited traffic');
     if(!affected.length)throw Error('Client is not installed on the connected cluster');
     if(request.method==='resetClientTraffic'){
       if(journal?.read())throw Error('Resolve the pending account operation before resetting usage');
-      if(affected.length!==1)throw Error('Shared multi-node traffic reset requires coordinated accounting and is incomplete');
-      const item=affected[0],client=item.rows.find(row=>row.id===id);
-      if(client.trafficMetricsAvailable!==true)throw Error('Complete measured traffic is required before reset');
+      for(const item of affected){
+        const client=item.rows.find(row=>row.id===id);
+        if(client.trafficMetricsAvailable!==true)throw Error('Complete measured traffic is required before reset');
+      }
       if(!journal)throw Error('Durable account operation journal is required for traffic reset');
       const operationId=randomBytes(16).toString('hex');
-      journal.write({method:'resetClientTraffic',id:randomBytes(16).toString('hex'),clientId:id,phase:'applying',nodes:[{id:item.node.id,ip:item.node.target.ip,sshPort:item.node.target.sshPort,operationId,revision:client.clientRevision}]});
-      const result=await rpc(item,'resetClientTraffic',[id,client.clientRevision,operationId]);
-      if(result!==true)throw Error('Traffic reset was not acknowledged');
+      journal.write({
+        method:'resetClientTraffic',
+        id:randomBytes(16).toString('hex'),
+        clientId:id,
+        phase:'applying',
+        nodes:affected.map(item=>({
+          id:item.node.id,
+          ip:item.node.target.ip,
+          sshPort:item.node.target.sshPort,
+          operationId,
+          revision:item.rows.find(row=>row.id===id).clientRevision
+        }))
+      });
+      for(const item of affected){
+        const client=item.rows.find(row=>row.id===id);
+        const result=await rpc(item,'resetClientTraffic',[id,client.clientRevision,operationId]);
+        if(result!==true)throw Error('Traffic reset was not acknowledged on '+item.node.id);
+      }
       journal.clear();
       return true;
     }
@@ -172,4 +194,15 @@ async function clusterClients(request,nodes,verify,transport,journal){
     return true;
   }finally{for(const item of prepared)item.connection.end();}
 }
-module.exports={clusterClients,mergeClients};
+async function syncClusterQuotas(nodes,verify,transport,journal){
+  const clients=await clusterClients({method:'getClients',args:[]},nodes,verify,transport,journal);
+  const overQuota=clients.filter(c=>c.clusterQuotaExceeded&&c.status==='ACTIVE'&&c.assignedServerIds.length>1);
+  const suspended=[];
+  for(const client of overQuota){
+    await clusterClients({method:'updateClientStatus',args:[client.id,'SUSPENDED']},nodes,verify,transport,journal);
+    suspended.push(client.id);
+  }
+  return {checkedCount:clients.length,suspendedCount:suspended.length,suspendedClientIds:suspended};
+}
+module.exports={clusterClients,mergeClients,syncClusterQuotas};
+
