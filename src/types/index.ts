@@ -338,3 +338,21 @@ export interface InstallationTask {
   logLines?: string[];
   duration?: string;
 }
+
+export interface DiagnosticItem {
+  id: string;
+  name: string;
+  target: string;
+  status: 'pass' | 'fail' | 'unavailable' | 'pending';
+  latencyMs?: number;
+  explanation: string;
+  detail?: string;
+}
+
+export interface DiagnosticReport {
+  timestamp: number;
+  overallStatus: 'pass' | 'fail' | 'partial' | 'unavailable';
+  items: DiagnosticItem[];
+  logs: string[];
+}
+

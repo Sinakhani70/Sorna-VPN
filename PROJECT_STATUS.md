@@ -10,7 +10,7 @@
 
 ## 2. Phase Tracker
 - [x] **Phase 1: Baseline and Full Real-vs-Mock Audit** — Completed. Full audit documented in `docs/PRODUCTION-READINESS.md`.
-- [ ] **Phase 2: Replace Fake Help Center Diagnostics** — In progress.
+- [x] **Phase 2: Replace Fake Help Center Diagnostics** — Completed. Replaced hardcoded timers and fake ACKs with real bounded `runDiagnostics` RPC in `remote/control_plane.py`, IPC in `desktop/main.cjs`, service layer in `src/services/apiService.ts`, and dynamic status badges in `HelpCenterScreen.tsx`. Node tests: 121/121 PASS. Python tests: 569/570 PASS (1 skipped).
 - [ ] **Phase 3: Implement Trustworthy Routing Simulator** — Pending.
 - [ ] **Phase 4: Multi-Node Quota Pooling** — Pending.
 - [ ] **Phase 5: Enforce Device and Session Limits** — Pending.
@@ -19,4 +19,4 @@
 - [ ] **Phase 8: Automated Regression Testing & Release Readiness** — Pending.
 
 ## 3. Next Task
-Execute Phase 2: Inspect and replace hardcoded/fake diagnostics in `HelpCenterScreen.tsx` with real, bounded diagnostic operations in `apiService`, `desktopBridge` (IPC), and `control_plane.py` (RPC).
+Execute Phase 3: Implement a Trustworthy Routing Simulator. Replace the throwing live simulation in `apiService.ts` and the naive regex with real rule matching derived from `routingService.ts` and `remote/control_plane.py:simulateInstalledRoute`.

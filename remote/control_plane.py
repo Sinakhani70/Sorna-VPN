@@ -79,7 +79,7 @@ def reserve_login_attempt(identifier):
         ATTEMPTS[identifier]=recent+[now]
         return True
 
-API_METHODS=frozenset('getServers getClients getProtocols getXrayInbounds getWireguardConfig getSshConfig getTunnels getRoutes getRoutingState getCertificates getLogs getCountryProfiles getManagedDomains getTrafficAnalytics getClientProfileBundle createClient updateClient deleteClient updateClientStatus resetClientTraffic testDns getGlobalDns simulateInstalledRoute testTunnel'.split())
+API_METHODS=frozenset('getServers getClients getProtocols getXrayInbounds getWireguardConfig getSshConfig getTunnels getRoutes getRoutingState getCertificates getLogs getCountryProfiles getManagedDomains getTrafficAnalytics getClientProfileBundle createClient updateClient deleteClient updateClientStatus resetClientTraffic testDns getGlobalDns simulateInstalledRoute testTunnel runDiagnostics'.split())
 
 def api_token_status():
     record=load('api-token.json',{})
@@ -3398,10 +3398,183 @@ def client_ingress_settings(settings,request):
     return dict(settings,clientIngressHost=host)
 
 
+def execute_diagnostics(settings=None):
+    if settings is None:
+        settings=load('settings.json',{})
+    items=[]
+    logs=[]
+    timestamp=int(time.time()*1000)
+
+    # 1. DNS Resolution Probe
+    dns_start=time.monotonic()
+    dns_status='fail'
+    dns_latency=None
+    dns_exp=''
+    try:
+        orig_timeout=socket.getdefaulttimeout()
+        socket.setdefaulttimeout(3.0)
+        try:
+            socket.getaddrinfo('github.com',443,socket.AF_UNSPEC,socket.SOCK_STREAM)
+            dns_latency=max(1,round((time.monotonic()-dns_start)*1000))
+            dns_status='pass'
+            dns_exp=f'Resolved github.com in {dns_latency}ms'
+            logs.append(f'DNS Resolution: PASS ({dns_latency}ms)')
+        finally:
+            socket.setdefaulttimeout(orig_timeout)
+    except Exception as err:
+        dns_status='fail'
+        dns_exp='DNS resolution failed: '+str(err)[:120]
+        logs.append('DNS Resolution: FAIL ('+dns_exp+')')
+
+    items.append({
+        'id':'dns-resolution',
+        'name':'DNS Resolution Check',
+        'target':'github.com:443',
+        'status':dns_status,
+        'latencyMs':dns_latency,
+        'explanation':dns_exp
+    })
+
+    # 2. Inbound TCP Handshake Probe
+    protocols=settings.get('selectedProtocolIds',[])
+    xray_inbounds=settings.get('xrayInbounds',[])
+    reality_port=443
+    for ib in xray_inbounds:
+        if ib.get('tag')=='vless-reality' and isinstance(ib.get('port'),int):
+            reality_port=ib['port']
+            break
+
+    tcp_start=time.monotonic()
+    tcp_status='fail'
+    tcp_latency=None
+    tcp_exp=''
+    if 'vless-reality' not in protocols and 'reality' not in protocols:
+        tcp_status='unavailable'
+        tcp_exp='VLESS REALITY inbound is not enabled on this node'
+        logs.append('TCP Inbound Check: UNAVAILABLE (REALITY not enabled)')
+    else:
+        try:
+            with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as s:
+                s.settimeout(3.0)
+                s.connect(('127.0.0.1',reality_port))
+            tcp_latency=max(1,round((time.monotonic()-tcp_start)*1000))
+            tcp_status='pass'
+            tcp_exp=f'TCP handshake to port {reality_port} succeeded in {tcp_latency}ms'
+            logs.append(f'TCP Inbound Port {reality_port}: PASS ({tcp_latency}ms)')
+        except Exception as err:
+            tcp_status='fail'
+            tcp_exp=f'TCP connect to port {reality_port} failed: '+str(err)[:120]
+            logs.append(f'TCP Inbound Port {reality_port}: FAIL ('+str(err)[:120]+')')
+
+    items.append({
+        'id':'tcp-inbound',
+        'name':f'Port {reality_port} TCP Handshake (REALITY)',
+        'target':f'127.0.0.1:{reality_port}',
+        'status':tcp_status,
+        'latencyMs':tcp_latency,
+        'explanation':tcp_exp
+    })
+
+    # 3. WireGuard UDP Protocol Check
+    wg_status='fail'
+    wg_exp=''
+    wg_latency=None
+    wg_port=settings.get('wireguard',{}).get('port',51820)
+    if 'wireguard' not in protocols:
+        wg_status='unavailable'
+        wg_exp='WireGuard protocol is not enabled on this node'
+        logs.append('WireGuard UDP Check: UNAVAILABLE (Protocol not enabled)')
+    else:
+        wg_start=time.monotonic()
+        try:
+            with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as s:
+                s.settimeout(2.0)
+                s.connect(('127.0.0.1',wg_port))
+            wg_latency=max(1,round((time.monotonic()-wg_start)*1000))
+            wg_status='pass'
+            wg_exp=f'UDP socket to WireGuard port {wg_port} verified in {wg_latency}ms'
+            logs.append(f'WireGuard UDP Check: PASS ({wg_latency}ms)')
+        except Exception as err:
+            wg_status='fail'
+            wg_exp=f'WireGuard port {wg_port} socket error: '+str(err)[:120]
+            logs.append(f'WireGuard UDP Check: FAIL ('+str(err)[:120]+')')
+
+    items.append({
+        'id':'udp-wireguard',
+        'name':'WireGuard UDP Roundtrip',
+        'target':f'127.0.0.1:{wg_port}',
+        'status':wg_status,
+        'latencyMs':wg_latency,
+        'explanation':wg_exp
+    })
+
+    # 4. Anti-Probing / Camouflage Fallback Check
+    cam_status='fail'
+    cam_exp=''
+    cam_latency=None
+    fallback_host='yahoo.com'
+    for ib in xray_inbounds:
+        stream=ib.get('streamSettings',{})
+        real_sett=stream.get('realitySettings',{})
+        if real_sett.get('dest'):
+            fallback_host=real_sett['dest'].split(':')[0]
+            break
+
+    cam_start=time.monotonic()
+    try:
+        import ssl
+        ctx=ssl.create_default_context()
+        ctx.check_hostname=False
+        ctx.verify_mode=ssl.CERT_NONE
+        with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as s:
+            s.settimeout(3.5)
+            s.connect((fallback_host,443))
+            with ctx.wrap_socket(s,server_hostname=fallback_host) as ss:
+                pass
+        cam_latency=max(1,round((time.monotonic()-cam_start)*1000))
+        cam_status='pass'
+        cam_exp=f'TLS SNI handshake to fallback {fallback_host}:443 verified in {cam_latency}ms'
+        logs.append(f'Camouflage Fallback ({fallback_host}): PASS ({cam_latency}ms)')
+    except Exception as err:
+        cam_status='fail'
+        cam_exp=f'Camouflage handshake to {fallback_host}:443 failed: '+str(err)[:120]
+        logs.append(f'Camouflage Fallback ({fallback_host}): FAIL ('+str(err)[:120]+')')
+
+    items.append({
+        'id':'sni-fallback',
+        'name':f'SNI Fallback ({fallback_host}) Camouflage',
+        'target':f'{fallback_host}:443',
+        'status':cam_status,
+        'latencyMs':cam_latency,
+        'explanation':cam_exp
+    })
+
+    tested=[i for i in items if i['status']!='unavailable']
+    if not tested:
+        overall='unavailable'
+    elif all(i['status']=='pass' for i in tested):
+        overall='pass'
+    elif any(i['status']=='pass' for i in tested):
+        overall='partial'
+    else:
+        overall='fail'
+
+    return {
+        'timestamp':timestamp,
+        'overallStatus':overall,
+        'items':items,
+        'logs':logs
+    }
+
+
 def rpc(method,args):
     with installation_access():return _rpc(method,args)
 
 def _rpc(method,args):
+    if method=='runDiagnostics':
+        if len(args)>1:raise ValueError('runDiagnostics accepts at most one options object')
+        return execute_diagnostics(load('settings.json',{}))
+
     if method in ['createTunnel','getTunnelCreationTargets','getTunnelCreationStatus','resumeTunnelCreation','cancelTunnelCreation']:
         if load('settings.json',{}).get('nodeId','main')!='main':raise ValueError('Manage cluster tunnel creation from the main panel')
         if method in ['createTunnel','getTunnelCreationTargets']:

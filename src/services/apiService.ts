@@ -26,7 +26,9 @@ import {
   InstallationDraft,
   PanelAccessSettings,
   GlobalDnsSettings,
-  InstallationTask
+  InstallationTask,
+  DiagnosticReport,
+  DiagnosticItem
 } from '../types';
 import { INITIAL_SERVERS, INITIAL_CLIENTS, INITIAL_TUNNELS, INITIAL_ROUTES, INITIAL_CERTIFICATES, INITIAL_LOGS, INITIAL_PANEL_ACCESS, DEFAULT_INSTALLATION_DRAFT, INSTALLATION_TASKS } from '../data/initialState';
 import { INITIAL_PROTOCOLS } from '../data/protocolsCatalog';
@@ -680,6 +682,50 @@ export class SornaApiService {
   async clearLogs(): Promise<SystemLogEntry[]> {
     this.logs = [];
     return [];
+  }
+
+  /** CONTRACT: POST /api/v1/diagnostics/run */
+  async runDiagnostics(options?: { target?: string }): Promise<DiagnosticReport> {
+    const timestamp = Date.now();
+    return {
+      timestamp,
+      overallStatus: 'unavailable',
+      items: [
+        {
+          id: 'tcp-inbound',
+          name: 'Port 443 TCP Handshake (REALITY)',
+          target: '127.0.0.1:443',
+          status: 'unavailable',
+          explanation: 'Offline preview mode: live server not connected. Connect an active Ubuntu server in Management mode to probe live network.'
+        },
+        {
+          id: 'udp-wireguard',
+          name: 'WireGuard UDP Roundtrip',
+          target: '127.0.0.1:51820',
+          status: 'unavailable',
+          explanation: 'Offline preview mode: live server not connected. Connect an active Ubuntu server in Management mode to probe live network.'
+        },
+        {
+          id: 'sni-fallback',
+          name: 'SNI Fallback Camouflage',
+          target: 'yahoo.com:443',
+          status: 'unavailable',
+          explanation: 'Offline preview mode: live server not connected. Connect an active Ubuntu server in Management mode to probe live network.'
+        },
+        {
+          id: 'dns-resolution',
+          name: 'DNS Resolution Check',
+          target: 'github.com:443',
+          status: 'unavailable',
+          explanation: 'Offline preview mode: live server not connected. Connect an active Ubuntu server in Management mode to probe live network.'
+        }
+      ],
+      logs: [
+        'Automated diagnostics executed in offline preview mode.',
+        'Overall Status: UNAVAILABLE (No authoritative server control plane connected).',
+        'Connect an active Ubuntu server to run live DPI and packet handshake verification.'
+      ]
+    };
   }
 }
 

@@ -20,7 +20,7 @@ export interface DesktopBridge {
   onProgress(callback:(event:ProvisionEvent)=>void):()=>void;
 }
 declare global {interface Window {sornaDesktop?:DesktopBridge;}}
-export const desktopBridge=()=>window.sornaDesktop;
+export const desktopBridge=()=>typeof window!=='undefined'?window.sornaDesktop:undefined;
 export const provisionPayload=(draft:InstallationDraft,dns:GlobalDnsSettings)=>({...draft,dns});
 export function effectivePorts(draft:InstallationDraft){
   const used=new Set([draft.mainServer.sshPort,draft.webPanel.port,8091,8093]);

@@ -834,7 +834,7 @@ def install_runtime_modules(sources, destination=pathlib.Path('/usr/local/lib/so
         for name in sources:
             (destination/(name+'.next')).replace(destination/name)
         runtime_sync_directory(destination)
-        run(['python3','-B','-c','import sys;sys.path.insert(0,sys.argv[1]);import tunnel_deploy,tunnel_pki',str(destination)],timeout=15)
+        run([sys.executable or 'python3','-B','-c','import sys;sys.path.insert(0,sys.argv[1]);import tunnel_deploy,tunnel_pki',str(destination)],timeout=15)
     except Exception:
         recover_runtime_modules(destination)
         raise

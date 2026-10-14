@@ -799,5 +799,39 @@ class ProvisioningTests(unittest.TestCase):
             self.assertEqual(plane.load('xray.json'),original)
             self.assertNotIn('disabledProtocolIds',plane.load('settings.json'))
 
+    def test_run_diagnostics_reports_honest_measurements_and_unavailable_protocols(self):
+        with tempfile.TemporaryDirectory() as tmp,patch.object(plane,'ROOT',pathlib.Path(tmp)):
+            plane.save('settings.json',{'selectedProtocolIds':['vless-reality'],'xrayInbounds':[{'tag':'vless-reality','port':443}]})
+            with patch('socket.socket'),patch('socket.getaddrinfo') as mock_dns:
+                mock_dns.return_value=[(2,1,6,'',('140.82.121.4',443))]
+                res=plane.rpc('runDiagnostics',[])
+                self.assertIn('items',res)
+                self.assertIn('logs',res)
+                self.assertIsInstance(res['timestamp'],int)
+                wg=next(i for i in res['items'] if i['id']=='udp-wireguard')
+                self.assertEqual(wg['status'],'unavailable')
+                self.assertIn('not enabled',wg['explanation'])
+                dns=next(i for i in res['items'] if i['id']=='dns-resolution')
+                self.assertEqual(dns['status'],'pass')
+                self.assertGreaterEqual(dns['latencyMs'],1)
+
+    def test_run_diagnostics_captures_dns_and_socket_failures_honestly(self):
+        with tempfile.TemporaryDirectory() as tmp,patch.object(plane,'ROOT',pathlib.Path(tmp)):
+            plane.save('settings.json',{'selectedProtocolIds':['vless-reality','wireguard']})
+            with patch('socket.getaddrinfo',side_effect=OSError('Name or service not known')),patch('socket.socket') as mock_sock:
+                mock_sock.return_value.__enter__.return_value.connect.side_effect=ConnectionRefusedError('Connection refused')
+                res=plane.rpc('runDiagnostics',[])
+                dns=next(i for i in res['items'] if i['id']=='dns-resolution')
+                self.assertEqual(dns['status'],'fail')
+                self.assertIn('failed',dns['explanation'])
+                tcp=next(i for i in res['items'] if i['id']=='tcp-inbound')
+                self.assertEqual(tcp['status'],'fail')
+                self.assertIn('Connection refused',tcp['explanation'])
+                self.assertEqual(res['overallStatus'],'fail')
+
+    def test_run_diagnostics_rejects_malformed_arguments(self):
+        with self.assertRaisesRegex(ValueError,'accepts at most one options'):
+            plane.rpc('runDiagnostics',[{},{}])
+
 if __name__=='__main__':unittest.main()
 
