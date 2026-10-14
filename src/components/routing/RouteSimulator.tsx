@@ -297,7 +297,7 @@ export const RouteSimulator: React.FC<RouteSimulatorProps> = ({
               {/* Top Verdict Header */}
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-mono px-2 py-0.5 rounded bg-white/5 text-slate-400">
                       Evaluated @ {result.timestamp}
                     </span>
@@ -305,6 +305,15 @@ export const RouteSimulator: React.FC<RouteSimulatorProps> = ({
                       <Activity className="w-3.5 h-3.5" />
                       {result.latencyAvailable === false ? 'Latency unavailable' : `${result.simulatedLatencyMs}ms simulated`}
                     </span>
+                    {result.isLiveServerDecision ? (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                        {isFa ? 'تصمیم زنده هسته Xray' : 'Live Xray Core Decision'}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                        {isFa ? 'پیش‌بینی موتور قوانین محلی' : 'Local Rule Engine Prediction'}
+                      </span>
+                    )}
                   </div>
 
                   <h3 className="text-base font-black text-white mt-1.5 flex items-center gap-2">
@@ -347,6 +356,11 @@ export const RouteSimulator: React.FC<RouteSimulatorProps> = ({
                   <span className="w-1.5 h-1.5 rounded-full bg-[#3BF282]" />
                   {result.reason}
                 </div>
+                {result.explanation && (
+                  <div className="text-[11px] text-slate-400 pt-1 border-t border-white/5">
+                    {result.explanation}
+                  </div>
+                )}
               </div>
 
               {/* Step by Step Evaluation Trace */}

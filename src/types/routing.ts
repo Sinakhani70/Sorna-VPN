@@ -120,9 +120,9 @@ export interface RouteSimulationRequest {
   network: 'tcp' | 'udp';
   protocol: string;
   clientId: string;
-  sourceIp: string;
-  inboundTag: string;
-  serverId: string;
+  sourceIp?: string;
+  inboundTag?: string;
+  serverId?: string;
 }
 
 export interface RuleEvaluationStep {
@@ -137,6 +137,7 @@ export interface RuleEvaluationStep {
 export interface RouteSimulationResult {
   latencyAvailable?: boolean;
   traceAvailable?: boolean;
+  isLiveServerDecision?: boolean;
   matchedRuleId: string | null;
   matchedRuleName: string;
   priority: number;
@@ -147,6 +148,9 @@ export interface RouteSimulationResult {
   finalOutbound: string;
   timestamp: string;
   simulatedLatencyMs: number;
+  resolvedServer?: string;
+  dnsDecision?: string;
+  explanation?: string;
 }
 
 export interface RoutingValidationIssue {

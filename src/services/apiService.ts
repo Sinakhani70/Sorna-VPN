@@ -28,7 +28,8 @@ import {
   GlobalDnsSettings,
   InstallationTask,
   DiagnosticReport,
-  DiagnosticItem
+  DiagnosticItem,
+  RouteSimulationResult
 } from '../types';
 import { INITIAL_SERVERS, INITIAL_CLIENTS, INITIAL_TUNNELS, INITIAL_ROUTES, INITIAL_CERTIFICATES, INITIAL_LOGS, INITIAL_PANEL_ACCESS, DEFAULT_INSTALLATION_DRAFT, INSTALLATION_TASKS } from '../data/initialState';
 import { INITIAL_PROTOCOLS } from '../data/protocolsCatalog';
@@ -37,6 +38,7 @@ import { INITIAL_COUNTRY_PROFILES } from '../data/countryProfiles';
 import { wireguardAndSshService } from './wireguardAndSshService';
 import { xrayInboundService } from './xrayInboundService';
 import { managedDomainService } from './managedDomainService';
+import { routingService } from './routingService';
 import { desktopBridge } from './desktopProvisioning';
 import { isLiveServer, liveServerDetected } from './liveMode';
 
@@ -51,14 +53,7 @@ export interface SSHTestResult {
   errorMessage?: string;
 }
 
-export interface RouteSimulationResult {
-  matchedRuleId: string;
-  matchedRuleName: string;
-  action: string;
-  resolvedServer: string;
-  dnsDecision: string;
-  explanation: string;
-}
+export type { RouteSimulationResult } from '../types';
 
 export class SornaApiService {
   private servers: ServerNode[] = [...INITIAL_SERVERS];
@@ -559,54 +554,18 @@ export class SornaApiService {
    * CONTRACT: POST /api/v1/routes/simulate
    * Frontend route simulation engine
    */
-  simulateRoute(input: string, clientName: string, targetServer: string): RouteSimulationResult {
-    const query = input.trim().toLowerCase();
-    
-    // Check if matching Iranian domain or IP
-    if (query.endsWith('.ir') || query.includes('shaparak') || query.includes('asanpardakht') || query.startsWith('5.') || query.startsWith('91.92.')) {
-      return {
-        matchedRuleId: 'rule-01',
-        matchedRuleName: 'Bypass Iranian Banking & Gov CIDRs (Iran Direct)',
-        action: 'DIRECT',
-        resolvedServer: 'Native Client ISP (No VPN Egress)',
-        dnsDecision: 'Split DNS - Local ISP DNS Resolver',
-        explanation: 'Destination matched Iran GeoIP/GeoSite database rule #1. Traffic will bypass the VPN tunnel completely for zero latency and banking compliance.'
-      };
-    }
-    
-    // Check if ad/telemetry domain
-    if (query.includes('analytics') || query.includes('doubleclick') || query.includes('telemetry') || query.includes('ads.')) {
-      return {
-        matchedRuleId: 'rule-02',
-        matchedRuleName: 'Block Known Ad / Telemetry Trackers',
-        action: 'BLOCK',
-        resolvedServer: 'Null Ingress (0.0.0.0 sinkhole)',
-        dnsDecision: 'NXDOMAIN returned by Sorna Smart DNS',
-        explanation: 'Destination matched tracking and advertisement category. The server agent terminates and drops the socket.'
-      };
-    }
-
-    // Check if streaming
-    if (query.includes('netflix') || query.includes('spotify') || query.includes('hulu') || query.includes('disney')) {
-      return {
-        matchedRuleId: 'rule-03',
-        matchedRuleName: 'Route Streaming via US Exit',
-        action: 'EXIT SERVER',
-        resolvedServer: 'US-Virginia-Exit (198.51.100.89)',
-        dnsDecision: 'Remote DNS via Ashburn Exit Node',
-        explanation: 'Destination matched streaming category. Routed through US residential/datacenter exit node to satisfy regional licensing.'
-      };
-    }
-
-    // Default VPN
-    return {
-      matchedRuleId: 'rule-04',
-      matchedRuleName: 'Default Encrypted VPN Egress (0.0.0.0/0)',
-      action: 'VPN',
-      resolvedServer: targetServer || 'DE-Frankfurt-Main (185.194.218.42)',
-      dnsDecision: 'Encrypted DNS over TLS (DoT - Cloudflare 1.1.1.1)',
-      explanation: 'Traffic does not match any domestic bypass or ad filters. Encrypted via VLESS/WireGuard through primary international exit server.'
-    };
+  simulateRoute(input: string, clientName?: string, targetServer?: string): RouteSimulationResult {
+    const query = input.trim();
+    const isIp = /^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$/.test(query);
+    return routingService.predictRouteLocal({
+      domain: isIp ? '' : query,
+      ip: isIp ? query : '',
+      port: 443,
+      network: 'tcp',
+      protocol: 'tls',
+      clientId: clientName || 'All Clients',
+      inboundTag: 'inbound-vless-reality'
+    });
   }
 
   // -------------------------------------------------------------
@@ -737,7 +696,7 @@ export const apiService = new Proxy(previewApi, {
     if(property==='testSSHConnection')return original.bind(target);
     return (...args:unknown[])=> {
       const bridge=desktopBridge();
-      if(property==='simulateRoute'){if(liveServerDetected())throw new Error('Live route simulation is not implemented');return original.apply(target,args);}
+      if(property==='simulateRoute'){return original.apply(target,args);}
       if(bridge)return bridge.rpc(String(property),args);
       return isLiveServer().then(live=>{
         if(!live)return original.apply(target,args);

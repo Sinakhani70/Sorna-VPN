@@ -433,7 +433,7 @@ class RoutingService {
   }
 
   private loadState() {
-    if(liveServerDetected()) return;
+    if(liveServerDetected() || typeof localStorage === 'undefined') return;
     try {
       const activeRaw = localStorage.getItem(STORAGE_KEY_ACTIVE_RULES);
       if (activeRaw) {
@@ -945,14 +945,44 @@ class RoutingService {
   // -------------------------------------------------------------------------
 
   public async simulateRoute(req: RouteSimulationRequest): Promise<RouteSimulationResult> {
-    if(await isLiveServer())return liveRpc<RouteSimulationResult>('simulateInstalledRoute',[req]);
+    if(await isLiveServer()){
+      try {
+        const liveRes = await liveRpc<RouteSimulationResult>('simulateInstalledRoute',[req]);
+        return {
+          ...liveRes,
+          isLiveServerDecision: true
+        };
+      } catch (error: any) {
+        const local = this.predictRouteLocal(req);
+        return {
+          ...local,
+          isLiveServerDecision: false,
+          reason: `Local rule engine prediction (Live server Xray query unavailable: ${error?.message || error})`
+        };
+      }
+    }
+    const local = this.predictRouteLocal(req);
+    return {
+      ...local,
+      isLiveServerDecision: false
+    };
+  }
+
+  public predictRouteLocal(req: RouteSimulationRequest): RouteSimulationResult {
+    const reqDomain = (req.domain || '').toLowerCase().trim();
+    const reqIp = (req.ip || '').trim();
+    if (!reqDomain && !reqIp) {
+      throw new Error('A destination domain or IP is required for route simulation');
+    }
+    if (typeof req.port === 'number' && (req.port < 1 || req.port > 65535)) {
+      throw new Error('Port must be between 1 and 65535');
+    }
+
     const sortedRules = [...this.draftRules].sort((a, b) => a.priority - b.priority);
     const evaluationSteps: RuleEvaluationStep[] = [];
     let matchedRule: RoutingRule | null = null;
     let matchReason = 'Default Fallback';
 
-    const reqDomain = (req.domain || '').toLowerCase().trim();
-    const reqIp = (req.ip || '').trim();
     const reqPort = req.port;
     const reqNetwork = req.network;
     const reqProtocol = (req.protocol || '').toLowerCase().trim();
@@ -993,6 +1023,10 @@ class RoutingService {
               if (cat === 'disney' && reqDomain.includes('disney')) return true;
               return reqDomain.includes(cat);
             }
+            if (p.startsWith('full:')) {
+              const exact = p.replace('full:', '');
+              return reqDomain === exact;
+            }
             if (p.startsWith('suffix:') || p.startsWith('domain:')) {
               const clean = p.split(':')[1];
               return reqDomain === clean || reqDomain.endsWith('.' + clean);
@@ -1018,7 +1052,6 @@ class RoutingService {
       // Check IP match
       if (doesMatch && cond.ips && cond.ips.length > 0) {
         if (!reqIp) {
-          // If rule strictly requires IP and no IP provided
           if (!cond.domains || cond.domains.length === 0) doesMatch = false;
         } else {
           const ipHit = cond.ips.some(pattern => {
@@ -1044,8 +1077,9 @@ class RoutingService {
       }
 
       // Check Port
-      if (doesMatch && cond.port && cond.port.trim()) {
-        const portStr = cond.port.trim();
+      const portSpec = cond.port || (Array.isArray((cond as any).portRanges) ? (cond as any).portRanges.join(',') : '');
+      if (doesMatch && portSpec && portSpec.trim()) {
+        const portStr = portSpec.trim();
         const portMatches = portStr.split(',').some(pPart => {
           if (pPart.includes('-')) {
             const [min, max] = pPart.split('-').map(Number);
@@ -1054,7 +1088,7 @@ class RoutingService {
           return Number(pPart.trim()) === reqPort;
         });
         if (portMatches) {
-          matches.push(`Port ${reqPort} matches policy (${cond.port})`);
+          matches.push(`Port ${reqPort} matches policy (${portSpec})`);
         } else {
           doesMatch = false;
         }
@@ -1062,7 +1096,7 @@ class RoutingService {
 
       // Check Client / User ID
       if (doesMatch && cond.clientIds && cond.clientIds.length > 0) {
-        if (cond.clientIds.includes('All Clients') || cond.clientIds.includes(reqClientId)) {
+        if (cond.clientIds.includes('All Clients') || (reqClientId && cond.clientIds.includes(reqClientId))) {
           matches.push(`Client "${reqClientId || 'Any'}" matched`);
         } else {
           doesMatch = false;
@@ -1089,7 +1123,7 @@ class RoutingService {
 
       if (doesMatch && matches.length > 0) {
         matchedRule = rule;
-        matchReason = matches.join(' â€¢ ');
+        matchReason = matches.join(' • ');
         evaluationSteps.push({
           ruleId: rule.id,
           ruleName: rule.name,
@@ -1097,7 +1131,7 @@ class RoutingService {
           matched: true,
           matchDetails: `MATCHED: ${matchReason}`
         });
-        break; // First match wins!
+        break; // First match wins
       } else {
         evaluationSteps.push({
           ruleId: rule.id,
@@ -1110,8 +1144,8 @@ class RoutingService {
     }
 
     if (!matchedRule) {
-      // Fallback
       return {
+        isLiveServerDecision: false,
         matchedRuleId: null,
         matchedRuleName: 'Default System Direct Egress',
         priority: 9999,
@@ -1121,7 +1155,10 @@ class RoutingService {
         evaluatedRules: evaluationSteps,
         finalOutbound: 'direct',
         timestamp: new Date().toLocaleTimeString(),
-        simulatedLatencyMs: 12
+        simulatedLatencyMs: 12,
+        resolvedServer: 'direct (Freedom)',
+        dnsDecision: 'Local ISP DNS Resolver',
+        explanation: 'Traffic did not match any custom rules; forwarded directly to default network egress.'
       };
     }
 
@@ -1147,7 +1184,15 @@ class RoutingService {
       latency = 38;
     }
 
+    const dnsDecision = matchedRule.action === 'DIRECT' 
+      ? 'Local ISP DNS Resolver' 
+      : matchedRule.action === 'BLOCK' 
+      ? 'NXDOMAIN returned by Sorna Smart DNS' 
+      : 'Encrypted DNS via Exit Node';
+    const explanation = `Destination matched rule #${matchedRule.priority} (${matchedRule.name}). Action: ${matchedRule.action}. Details: ${matchReason}`;
+
     return {
+      isLiveServerDecision: false,
       matchedRuleId: matchedRule.id,
       matchedRuleName: matchedRule.name,
       priority: matchedRule.priority,
@@ -1157,7 +1202,10 @@ class RoutingService {
       evaluatedRules: evaluationSteps,
       finalOutbound: finalTarget,
       timestamp: new Date().toLocaleTimeString(),
-      simulatedLatencyMs: latency
+      simulatedLatencyMs: latency,
+      resolvedServer: finalTarget,
+      dnsDecision,
+      explanation
     };
   }
 
