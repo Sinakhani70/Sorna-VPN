@@ -124,8 +124,8 @@ export const Step5ProtocolSelection: React.FC = () => {
     <InstallerShell
       title={language === 'fa' ? 'انتخاب پروتکل‌ها و روش‌های ارتباطی (Protocols)' : 'Protocol & Transport Selection'}
       subtitle={language === 'fa'
-        ? 'پروتکل‌های رمزنگاری VPN مورد نیاز را برای کامپایل و راه‌اندازی خودکار روی سرورها انتخاب کنید. تمام پروتکل‌های استاندارد از پیش فعال شده‌اند.'
-        : 'Select the VPN cryptographic protocols to automatically compile and bind on your server nodes. All six standard protocols are pre-selected for maximum client compatibility.'}
+        ? 'پروتکل‌های مورد نیاز را برای کامپایل انتخاب کنید؛ محدودیت دستگاه‌ها با کلیدهای رمزنگاری وایرگارد و پروسس‌های SSH کنترل می‌شوند.'
+        : 'Select VPN protocols to compile; device limits are enforced via WireGuard cryptographic keys and OpenSSH process bounds.'}
       nextDisabled={selectedIds.length === 0}
       onNext={() => setInstallerStep(6)}
     >

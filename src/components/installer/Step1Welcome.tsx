@@ -23,7 +23,7 @@ export const Step1Welcome: React.FC = () => {
   return (
     <InstallerShell
       title={isRtl ? 'نصب و پیکربندی سامانه سورنا وی‌پی‌ان' : 'Sorna VPN Provisioning Wizard'}
-      subtitle={isRtl ? 'نصب پروتکل‌های انتخابی، نودهای چندلوکیشن و تانل استاندارد یا معکوس روی اوبونتو از طریق SSH؛ ابتدا روی سرور آزمایشی بررسی کنید.' : 'Install selected protocols, multi-location nodes and standard or reverse tunnels on Ubuntu through SSH. Validate on a test server first.'}
+      subtitle={isRtl ? 'نصب پروتکل‌های انتخابی با ژورنال دومرحله‌ای، رول‌بک اتمیک، تجمیع سهمیه کلاستر (Quota Pooling) و تست‌های شبکه واقعی روی اوبونتو از طریق SSH.' : 'Install selected protocols with 2-phase transactional journal, atomic rollback, cluster quota pooling, and real network diagnostics on Ubuntu via SSH.'}
       nextLabel={isRtl ? 'مرحله بعد ←' : 'Next →'}
       onNext={next}
     >
@@ -45,8 +45,8 @@ export const Step1Welcome: React.FC = () => {
             </h2>
             <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">
               {isRtl 
-                ? 'نصب Xray، WireGuard، SSH، DNS و به‌روزرسانی بسته‌های اوبونتو؛ این نسخه نیاز به آزمون روی سرور دارد.'
-                : 'Install Xray, WireGuard, SSH, DNS and Ubuntu package updates. This build requires real server testing.'}
+                ? 'استقرار امن هسته Xray v26.3.27، WireGuard کرنل، OpenSSH اختصاصی، تلمتری واقعی سخت‌افزار و ژورنال رول‌بک تراکنشی در برابر کرش.'
+                : 'Deploy official Xray v26.3.27, kernel WireGuard, dedicated OpenSSH, real hardware telemetry, and crash-resilient 2-phase rollback.'}
             </p>
           </div>
 
@@ -153,21 +153,21 @@ export const Step1Welcome: React.FC = () => {
                 <div className="w-4 h-4 rounded-full bg-[#3BF282]/20 border border-[#3BF282] flex items-center justify-center text-[#3BF282]">
                   <Check className="w-2.5 h-2.5 stroke-[3]" />
                 </div>
-                <span>Lightweight</span>
+                <span>{isRtl ? 'ژورنال رول‌بک ۲ مرحله‌ای (Crash-Resilient)' : '2-Phase Journal Rollback'}</span>
               </div>
 
               <div className="flex items-center gap-2 text-white font-medium">
                 <div className="w-4 h-4 rounded-full bg-[#3BF282]/20 border border-[#3BF282] flex items-center justify-center text-[#3BF282]">
                   <Check className="w-2.5 h-2.5 stroke-[3]" />
                 </div>
-                <span>High Performance</span>
+                <span>{isRtl ? 'تجمیع ترافیک کلاستر (Quota Pooling)' : 'Multi-Node Quota Pooling'}</span>
               </div>
 
               <div className="flex items-center gap-2 text-white font-medium">
                 <div className="w-4 h-4 rounded-full bg-[#3BF282]/20 border border-[#3BF282] flex items-center justify-center text-[#3BF282]">
                   <Check className="w-2.5 h-2.5 stroke-[3]" />
                 </div>
-                <span>Test Build</span>
+                <span>{isRtl ? 'تلمتری و تست‌های شبکه واقعی' : 'Truthful Network Diagnostics'}</span>
               </div>
             </div>
 

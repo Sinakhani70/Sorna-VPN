@@ -72,8 +72,8 @@ export const Step3MultiLocation: React.FC = () => {
     <InstallerShell
       title={language === 'fa' ? 'نودهای کلاستر چندموقعیتی (Multi-Location)' : 'Multi-Location Cluster Nodes'}
       subtitle={language === 'fa'
-        ? 'در صورت تمایل، سرورهای خروجی دیگر در کشورهای مختلف (مانند آمریکا، سنگاپور، انگلیس، هلند) را برای توزیع بار و مسیریابی بهینه اضافه کنید.'
-        : 'Optionally add secondary exit servers in different countries (e.g. USA, Singapore, UK, Netherlands) for load balancing and geo-targeted routing.'}
+        ? 'سرورهای خروجی دیگر را برای تجمیع سهمیه اشتراکی (Quota Pooling)، توزیع بار و هماهنگی دومرحله‌ای تراکنش‌ها اضافه کنید.'
+        : 'Add secondary exit servers with cluster-wide quota pooling, load balancing, and 2-phase transactional coordination.'}
       onNext={() => setInstallerStep(4)}
     >
       <div className="space-y-6" dir={isRtl ? 'rtl' : 'ltr'}>
@@ -85,12 +85,12 @@ export const Step3MultiLocation: React.FC = () => {
             </div>
             <div>
               <div className="text-sm font-bold text-white">
-                {language === 'fa' ? 'فعال‌سازی کلاسترینگ چند سروره' : 'Enable Multi-Location Clustering'}
+                {language === 'fa' ? 'فعال‌سازی کلاسترینگ چند سروره (Multi-Node Quota Pooling)' : 'Enable Multi-Location Clustering (Quota Pooling)'}
               </div>
               <div className="text-xs text-slate-400">
                 {language === 'fa'
-                  ? 'راه‌اندازی و مدیریت همزمان چندین سرور و لوکیشن از طریق یک پنل یکپارچه.'
-                  : 'Provision multiple server endpoints simultaneously under one unified control plane.'}
+                  ? 'سهمیه ترافیک کلاینت در تمام نودها تجمیع شده و ژورنال دومرحله‌ای از بروز ناهماهنگی در کلاستر جلوگیری می‌کند.'
+                  : 'Aggregates client traffic quotas across all nodes with 2-phase crash recovery journals.'}
               </div>
             </div>
           </div>

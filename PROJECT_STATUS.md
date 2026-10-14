@@ -7,7 +7,7 @@
 - **TypeScript Typecheck**: **0 errors** (`npm run lint` / `tsc --noEmit`).
 - **Python Test Suite**: **570 tests, 569 passed, 1 skipped, 0 failed** (`python -m unittest discover -s tests`).
 - **Production Bundle**: Built cleanly in 13.06s with Vite (`npm run build`). Output verified in `dist/`.
-- **Windows Installer Package**: Rebuilt and packaged cleanly with NSIS (`npm run package:win`). Output verified in `artifacts/windows/Sorna VPN Setup 0.0.0.exe` (SHA256: `BCC6A4D2B99AD1B0C55D17F14DEA25519AFA23ADA8E8B856FD9F285AD7ADC1B7`).
+- **Windows Installer Package**: Rebuilt and packaged cleanly with NSIS (`npm run package:win`). Output verified in `artifacts/windows/Sorna VPN Setup 0.0.0.exe` (SHA256: `838D27239D94B178E18FCDA7E2F29AC269297684AC39485EF5FC32382596EB29`).
 - **Graphify**: Tool executable verified at `C:\Users\cena\.local\bin\graphify.exe`. Existing graph in `graphify-out/` verified.
 
 ## 2. Phase Tracker

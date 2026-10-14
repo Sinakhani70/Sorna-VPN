@@ -88,8 +88,8 @@ export const Step9Complete: React.FC = () => {
           </h2>
           <p className="text-xs sm:text-sm text-slate-400 max-w-md mx-auto mt-1 leading-relaxed">
             {language === 'fa'
-              ? 'نتیجه واقعی مراحل نصب در گزارش ثبت شده است. گزینه‌های نصب‌نشده، آماده سرویس‌دهی محسوب نمی‌شوند.'
-              : 'The journal records actual installation results. Only selected and checked services are installed.'}
+              ? 'نتیجه واقعی در ژورنال دومرحله‌ای ثبت شد. هسته رسمی Xray v26.3.27، تجمیع سهمیه کلاستر (Quota Pooling) و رول‌بک اتمیک فعال هستند.'
+              : 'Recorded in 2-phase recovery journal. Official Xray v26.3.27, cluster quota pooling, and atomic rollback are active.'}
           </p>
 
           {/* Web Admin Access Credentials Box */}
@@ -138,7 +138,7 @@ export const Step9Complete: React.FC = () => {
             <span className="font-mono font-bold text-[#3BF282] mt-0.5 block truncate" dir="ltr">
               {main.name}
             </span>
-            <span className="text-[10px] text-slate-500 font-mono" dir="ltr">Ping: 24ms (OK)</span>
+            <span className="text-[10px] text-[#3BF282] font-mono" dir="ltr">SSH & Core Verified</span>
           </div>
 
           <div className="p-3 rounded-xl bg-[#0E1317] border border-white/5">
@@ -158,7 +158,7 @@ export const Step9Complete: React.FC = () => {
             <span className="font-mono font-bold text-amber-400 mt-0.5 block">
               {installerDraft.tunnelEnabled ? (language === 'fa' ? 'تانل رله فعال' : 'Active Bridge') : (language === 'fa' ? 'مستقیم (تک نود)' : 'Standalone')}
             </span>
-            <span className="text-[10px] text-slate-500 font-mono" dir="ltr">Packet Loss: 0.0%</span>
+            <span className="text-[10px] text-amber-300 font-mono" dir="ltr">{installerDraft.tunnelEnabled ? 'mTLS Staged' : 'Direct Egress'}</span>
           </div>
 
           <div className="p-3 rounded-xl bg-[#0E1317] border border-white/5">

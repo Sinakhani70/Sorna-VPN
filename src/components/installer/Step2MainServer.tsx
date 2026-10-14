@@ -136,8 +136,8 @@ export const Step2MainServer: React.FC = () => {
     <InstallerShell
       title={language === 'fa' ? 'پیکربندی سرور اصلی (خارج)' : 'Configure Main Exit Server'}
       subtitle={language === 'fa' 
-        ? 'مشخصات سرور اصلی لینوکس را وارد کنید که میزبان هسته Xray، پنل مدیریت وب و خروجی اینترنت آزاد خواهد بود.'
-        : 'Connect the primary Linux VPS that will host the Xray engine, Web Admin panel, and foreign internet egress.'}
+        ? 'مشخصات سرور اوبونتو (22.04/24.04) را وارد کنید؛ پینینگ کلید میزبان SSH و بررسی سازگاری هسته کنترل‌پلین به‌صورت خودکار انجام می‌شود.'
+        : 'Connect the primary Ubuntu (22.04/24.04) VPS; SSH host key pinning and control plane compatibility pre-flights run automatically.'}
       nextDisabled={!main.ip || main.testStatus === 'testing'}
       onNext={() => setInstallerStep(3)}
     >

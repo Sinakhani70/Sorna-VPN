@@ -47,8 +47,8 @@ export const Step4TunnelServer: React.FC = () => {
     <InstallerShell
       title={language === 'fa' ? 'پل تانل دوگانه ایران ⇄ خارج (Dual-Node Bridge)' : 'Dual-Node Tunnel Bridge'}
       subtitle={language === 'fa'
-        ? 'انتقال ترافیک TCP و UDP بین سرور ورودی و خروجی با اتصال TLS و احراز هویت دوطرفه. دسترسی شبکه بین دو سرور لازم است.'
-        : 'Forward TCP and UDP traffic between entry and exit servers using TLS with mutual authentication. Network reachability between both servers is required.'}
+        ? 'انتقال امن ترافیک TCP/UDP با گواهینامه‌های mTLS دوطرفه، استیجینگ دومرحله‌ای و رول‌بک خودکار در صورت عدم سلامت یکی از نودها.'
+        : 'Forward TCP and UDP traffic using mutual TLS with generation pinning, 2-phase staging, and atomic rollback on peer failure.'}
       onNext={() => setInstallerStep(5)}
     >
       <div className="space-y-6" dir={isRtl ? 'rtl' : 'ltr'}>
@@ -60,12 +60,12 @@ export const Step4TunnelServer: React.FC = () => {
             </div>
             <div>
               <div className="text-sm font-bold text-white">
-                {language === 'fa' ? 'فعال‌سازی ساختار تانل رله (Tunnel Relay)' : 'Enable Tunnel Relay Architecture'}
+                {language === 'fa' ? 'فعال‌سازی ساختار تانل رله امن (mTLS Staging)' : 'Enable Tunnel Relay Architecture (mTLS Staging)'}
               </div>
               <div className="text-xs text-slate-400">
                 {language === 'fa'
-                  ? 'تفکیک سرور ورودی از خروجی؛ بدین ترتیب کاربر هرگز مستقیماً به آی‌پی خارجی وصل نمی‌شود.'
-                  : 'Separates entry point from exit point so the client never connects directly to foreign IP.'}
+                  ? 'تفکیک سرور ورودی از خروجی با ریست همگام Relay-First و بازگردانی خودکار در صورت بروز خطای اتصال.'
+                  : 'Separates entry and exit nodes with relay-first sequencing and automatic rollback on disconnect.'}
               </div>
             </div>
           </div>
