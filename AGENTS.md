@@ -18,3 +18,14 @@
 - Make changes in bounded, incremental phases.
 - Add regression tests for every bug or fake behavior eliminated.
 - Update `PROJECT_STATUS.md` at each phase boundary.
+
+## 4. Autonomous Execution & Permission Policy
+- **Minimize Prompts**: Work autonomously within permissions granted by Antigravity; avoid redundant conversational prompts for operations already permitted.
+- **Trusted Workspace Operations**: Read, edit, and inspect workspace files directly.
+- **Group Safe Commands**: Run non-destructive local checks and test scripts using batched/grouped commands instead of multiple tiny invocations.
+- **Privilege Transparency**: Inspect commands before execution and explain any command requiring elevated privileges.
+- **Respect Denials**: Never re-request permission for an operation the user has denied.
+- **Maintain Security Controls**: Never attempt to bypass Antigravity security controls or system security.
+- **Explicit Approval Gates**: Request approval only when genuinely sensitive, destructive, privileged, or targeting real remote production machines.
+- **Pre-Change Verification**: Always verify the project backup and Git baseline prior to mutating files.
+- **Continuous Execution**: Continue through approved tasks to completion rather than stopping after every small step.
