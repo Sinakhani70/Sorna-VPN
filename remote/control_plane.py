@@ -1110,8 +1110,14 @@ def generated_xray_links(settings,client,selected_routes=True):
 def validated_traffic_limit(request,protocols):
     limit=request.get('trafficLimitGb',0)
     if type(limit) not in [int,float] or not 0<=limit<=100000:raise ValueError('Invalid traffic quota')
-    for field in ['maxDevices','maxSessions']:
-        if type(request.get(field,0)) is not int or request.get(field,0)!=0:raise ValueError('Device/session enforcement is not implemented; use unlimited values')
+    max_devices=request.get('maxDevices',0)
+    max_sessions=request.get('maxSessions',0)
+    if type(max_devices) is not int or not 0<=max_devices<=100:raise ValueError('Invalid maxDevices limit')
+    if type(max_sessions) is not int or not 0<=max_sessions<=1000:raise ValueError('Invalid maxSessions limit')
+    if max_sessions>0 and not any(p in ('ssh-direct','ssh-tls') for p in protocols):
+        raise ValueError('Session limits apply to SSH accounts; Xray protocols use independent streams')
+    if max_devices>0 and not ('wireguard' in protocols or any(p in ('ssh-direct','ssh-tls') for p in protocols)):
+        raise ValueError('Hardware device limits cannot be enforced for Xray UUID protocols; device limits are supported for WireGuard peers and SSH sessions')
     if limit:
         if any(protocol in ('ssh-direct','ssh-tls') for protocol in protocols):raise ValueError('SSH quota accounting is incomplete; use unlimited traffic')
         if len(request.get('assignedServerIds') or ['main'])>1:raise ValueError('Shared multi-node quota enforcement is incomplete; use unlimited traffic')
@@ -1415,14 +1421,17 @@ def apply_ssh_daemon_options(options,settings,clients):
     audit('Dedicated SSH banner and connection limit applied');return True
 
 def enforce_ssh_session_limit(settings,clients):
-    limit=settings.get('sshMaxSessionsPerUser',0)
-    if not limit:return 0
-    if type(limit) is not int or not 1<=limit<=1000:raise ValueError('Invalid installed SSH session limit')
+    default_limit=settings.get('sshMaxSessionsPerUser',0)
+    client_limits={c.get('sshUsername'):c.get('maxSessions') for c in clients if c.get('sshUsername') and c.get('maxSessions')}
+    if not default_limit and not client_limits:return 0
+    if default_limit and (type(default_limit) is not int or not 1<=default_limit<=1000):raise ValueError('Invalid installed SSH session limit')
     inventory=ssh_inventory(settings,clients)
     grouped={}
     for session in inventory['activeSessions']:grouped.setdefault(session['username'],[]).append(session)
     terminated=0
     for username,sessions in grouped.items():
+        limit=client_limits.get(username,default_limit)
+        if not limit:continue
         # Preserve the oldest authenticated connections; reclaim excess new connections.
         ordered=sorted(sessions,key=lambda row:(row['connectedAt'],int(row['id'])))
         for session in ordered[limit:]:
@@ -4408,7 +4417,7 @@ def _rpc(method,args):
                 clients=[c for c in clients if c['id']!=identifier]
             else:
                 changes=dict(args[1]) if method=='updateClient' else {'status':args[1]}
-                if set(changes)-{'name','status','notes','expiresAt','protocols','trojanPassword','ssPassword','sshPassword','sshUsername','wgAllowedIps','wgRotateKeys','wgTunnelId','trafficLimitGb'}:raise ValueError('Unsupported account update fields')
+                if set(changes)-{'name','status','notes','expiresAt','protocols','trojanPassword','ssPassword','sshPassword','sshUsername','wgAllowedIps','wgRotateKeys','wgTunnelId','trafficLimitGb','maxDevices','maxSessions'}:raise ValueError('Unsupported account update fields')
                 if 'protocols' in changes:
                     requested=changes['protocols'];aliases={'VLESS-REALITY':'vless-reality','VLESS-WS-TLS':'vless-ws-tls','TROJAN-TLS':'trojan-tls','SHADOWSOCKS-2022':'shadowsocks-2022','HYSTERIA2':'hysteria2','WIREGUARD':'wireguard','SSH':'ssh-direct','SSH-DIRECT':'ssh-direct','SSH-TLS':'ssh-tls'}
                     validate_client_protocol_selection(requested)
@@ -4487,6 +4496,16 @@ def _rpc(method,args):
                     if found.get('wgPresharedKey'):changes['wgPresharedKey']=command(['wg','genpsk'])
                 if 'trafficLimitGb' in changes:
                     changes['trafficLimitGb']=validated_traffic_limit({'trafficLimitGb':changes['trafficLimitGb'],'assignedServerIds':found.get('assignedServerIds')},changes.get('protocolIds',found.get('protocolIds',[])))
+                if 'maxDevices' in changes:
+                    max_d=changes['maxDevices']
+                    if type(max_d) is not int or not 0<=max_d<=100:raise ValueError('Invalid maxDevices limit')
+                    if max_d>0 and not ('wireguard' in changes.get('protocolIds',found.get('protocolIds',[])) or any(p in ('ssh-direct','ssh-tls') for p in changes.get('protocolIds',found.get('protocolIds',[])))):
+                        raise ValueError('Hardware device limits cannot be enforced for Xray UUID protocols; device limits are supported for WireGuard peers and SSH sessions')
+                if 'maxSessions' in changes:
+                    max_s=changes['maxSessions']
+                    if type(max_s) is not int or not 0<=max_s<=1000:raise ValueError('Invalid maxSessions limit')
+                    if max_s>0 and not any(p in ('ssh-direct','ssh-tls') for p in changes.get('protocolIds',found.get('protocolIds',[]))):
+                        raise ValueError('Session limits apply to SSH accounts; Xray protocols use independent streams')
                 if changes.get('status','ACTIVE') not in ['ACTIVE','DISABLED','SUSPENDED']:raise ValueError('Unsupported status')
                 effective_expiry=changes.get('expiresAt',found.get('expiresAt',''))
                 if changes.get('status')=='ACTIVE' and effective_expiry and datetime.datetime.fromisoformat(effective_expiry.replace('Z','+00:00'))<=datetime.datetime.now(datetime.timezone.utc):raise ValueError('Renew the expired account before re-enabling it')

@@ -36,7 +36,7 @@ async function clusterClients(request,nodes,verify,transport,journal){
   if(!supported.includes(request.method))throw Error('Unsupported cluster client operation');
   const expectedCount=request.method==='getClients'?0:['createClient','deleteClient','resetClientTraffic'].includes(request.method)?1:2;
   if(!Array.isArray(request.args)||request.args.length!==expectedCount)throw Error('Invalid cluster client operation arguments');
-  if(request.method==='updateClient'&&(!request.args[1]||typeof request.args[1]!=='object'||Array.isArray(request.args[1])||Object.keys(request.args[1]).some(key=>!['name','status','notes','expiresAt','protocols','trojanPassword','ssPassword','sshPassword','sshUsername','wgAllowedIps','wgRotateKeys','wgTunnelId','trafficLimitGb'].includes(key))))throw Error('Unsupported cluster account update fields');
+  if(request.method==='updateClient'&&(!request.args[1]||typeof request.args[1]!=='object'||Array.isArray(request.args[1])||Object.keys(request.args[1]).some(key=>!['name','status','notes','expiresAt','protocols','trojanPassword','ssPassword','sshPassword','sshUsername','wgAllowedIps','wgRotateKeys','wgTunnelId','trafficLimitGb','maxDevices','maxSessions'].includes(key))))throw Error('Unsupported cluster account update fields');
   if(request.method==='createClient'){
     const selected=request.args[0]?.assignedServerIds || ['main'];
     if(selected!==undefined&&(!Array.isArray(selected)||!selected.length||selected.some(id=>typeof id!=='string'||!nodes.some(node=>node.id===id))||new Set(selected).size!==selected.length))throw Error('Select installed client locations');

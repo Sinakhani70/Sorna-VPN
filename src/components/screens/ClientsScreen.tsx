@@ -320,7 +320,6 @@ export const ClientsScreen: React.FC = () => {
     if(liveServerDetected()){
       try{
         const sameList=(left:string[],right:string[])=>JSON.stringify([...left].sort())===JSON.stringify([...right].sort());
-        if(editMaxDevices!==(editingClient.maxDevices??0))throw Error('Device enforcement is not yet implemented');
         const xrayTags=new Set(xrayInboundService.getInbounds().map(inbound=>inbound.tag));
         if(editSelectedInboundTags.some(tag=>!xrayTags.has(tag)))throw Error('Refresh installed Xray listeners before saving');
         const installedProtocols=editProtocols.map(protocolIdentity).filter(protocol=>!['ssh-direct','ssh-tls'].includes(protocol)&&!xrayTags.has(protocol));
@@ -333,6 +332,7 @@ export const ClientsScreen: React.FC = () => {
 
         if(editEnableWg&&editWgInboundTag!==(editingClient.wgInboundTag||'wireguard'))throw Error('WireGuard listener migration is not yet implemented');
         const changes:Partial<VPNClient>={name:editName,notes:editNotes};
+        if(editMaxDevices!==(editingClient.maxDevices??0))changes.maxDevices=editMaxDevices;
         if(editQuota!==editingClient.trafficLimitGb)changes.trafficLimitGb=editQuota;
         if(editStatus!==editingClient.status)changes.status=editStatus;
         if(protocolsChanged)changes.protocols=installedProtocols;
