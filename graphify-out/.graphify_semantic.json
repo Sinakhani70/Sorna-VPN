@@ -1,0 +1,275 @@
+{
+  "nodes": [
+    {
+      "id": "readme_windows_installer",
+      "label": "Windows desktop installer",
+      "file_type": "concept",
+      "source_file": "D:\\app project\\sorna-vpn (1)\\README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Source is in desktop/; unsigned setup output is under artifacts/windows/. Existing nine-step installer requires real server credentials."
+    },
+    {
+      "id": "readme_ubuntu_control_plane",
+      "label": "Ubuntu provisioner and control plane",
+      "file_type": "concept",
+      "source_file": "D:\\app project\\sorna-vpn (1)\\README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Source is in remote/. Actual Ubuntu deployment has not been tested."
+    },
+    {
+      "id": "readme_browser_preview",
+      "label": "Original browser preview",
+      "file_type": "concept",
+      "source_file": "D:\\app project\\sorna-vpn (1)\\README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "React/Vite browser preview simulates VPN operations and cannot execute SSH. scripts/run-ubuntu.sh builds and starts a local demonstration."
+    },
+    {
+      "id": "docs_installer_contract_ipc_bridge",
+      "label": "Narrow Electron IPC bridge",
+      "file_type": "concept",
+      "source_file": "D:\\app project\\sorna-vpn (1)\\docs\\INSTALLER-CONTRACT.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Preserve React visual composition, prevent arbitrary renderer shell commands, and replace simulation with real task events."
+    },
+    {
+      "id": "docs_installer_contract_host_verification",
+      "label": "SSH host key verification",
+      "file_type": "concept",
+      "source_file": "D:\\app project\\sorna-vpn (1)\\docs\\INSTALLER-CONTRACT.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Credentials remain in memory; require native first-connection confirmation and matching pinned keys afterwards."
+    },
+    {
+      "id": "docs_installer_contract_review_action",
+      "label": "Review-driven installation",
+      "file_type": "concept",
+      "source_file": "D:\\app project\\sorna-vpn (1)\\docs\\INSTALLER-CONTRACT.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Installation starts only from review action, never from startup or example defaults."
+    },
+    {
+      "id": "docs_installer_contract_ubuntu_targets",
+      "label": "Ubuntu target requirements",
+      "file_type": "concept",
+      "source_file": "D:\\app project\\sorna-vpn (1)\\docs\\INSTALLER-CONTRACT.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Ubuntu 22.04/24.04, amd64/arm64, root or passwordless sudo; conservative upgrades without distribution upgrade or reboot."
+    },
+    {
+      "id": "docs_installer_contract_readiness_gate",
+      "label": "Production readiness validation",
+      "file_type": "rationale",
+      "source_file": "D:\\app project\\sorna-vpn (1)\\docs\\INSTALLER-CONTRACT.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Requires actual disposable Ubuntu server and installed Windows application tests. Compilation, mocks, and generated plans are insufficient."
+    },
+    {
+      "id": "docs_implementation_status_implemented_protocols",
+      "label": "Reported implemented protocol services",
+      "file_type": "concept",
+      "source_file": "D:\\app project\\sorna-vpn (1)\\docs\\IMPLEMENTATION-STATUS.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Reports Xray v26.3.27, VLESS REALITY, VLESS WebSocket TLS, Trojan TLS, kernel WireGuard, dedicated OpenSSH and Stunnel TLS."
+    },
+    {
+      "id": "docs_implementation_status_control_plane",
+      "label": "Reported control plane capabilities",
+      "file_type": "concept",
+      "source_file": "D:\\app project\\sorna-vpn (1)\\docs\\IMPLEMENTATION-STATUS.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Reports local Python control plane, authentication, client CRUD, profiles, subscriptions, and expiration enforcement; quota/device/session enforcement is absent."
+    },
+    {
+      "id": "docs_implementation_status_incomplete_features",
+      "label": "Explicitly incomplete platform features",
+      "file_type": "concept",
+      "source_file": "D:\\app project\\sorna-vpn (1)\\docs\\IMPLEMENTATION-STATUS.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Multi-location and relay tunnels, advanced panel editors, traffic/device/session accounting, signed distribution, automatic update, and Ubuntu deployment validation remain incomplete."
+    },
+    {
+      "id": "docs_implementation_status_local_validation",
+      "label": "Reported local validation",
+      "file_type": "concept",
+      "source_file": "D:\\app project\\sorna-vpn (1)\\docs\\IMPLEMENTATION-STATUS.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Reports 7 Node and 10 Python tests, syntax checks, Windows Xray configuration validation, and packaged desktop launch; no Ubuntu deployment or NSIS wizard installation was exercised."
+    },
+    {
+      "id": "docs_implementation_status_rollback_limits",
+      "label": "Limited installer rollback",
+      "file_type": "rationale",
+      "source_file": "D:\\app project\\sorna-vpn (1)\\docs\\IMPLEMENTATION-STATUS.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "rationale": "Original files have backups, but apt changes and completed service steps are not automatically undone. Partial installs require inspection before retry."
+    }
+  ],
+  "edges": [
+    {
+      "source": "readme_windows_installer",
+      "target": "readme_ubuntu_control_plane",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "D:\\app project\\sorna-vpn (1)\\README.md",
+      "source_location": null,
+      "weight": 1
+    },
+    {
+      "source": "readme_windows_installer",
+      "target": "docs_implementation_status_incomplete_features",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "D:\\app project\\sorna-vpn (1)\\README.md",
+      "source_location": null,
+      "weight": 1
+    },
+    {
+      "source": "docs_installer_contract_ipc_bridge",
+      "target": "docs_installer_contract_host_verification",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "D:\\app project\\sorna-vpn (1)\\docs\\INSTALLER-CONTRACT.md",
+      "source_location": null,
+      "weight": 1
+    },
+    {
+      "source": "docs_installer_contract_ipc_bridge",
+      "target": "docs_installer_contract_review_action",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "D:\\app project\\sorna-vpn (1)\\docs\\INSTALLER-CONTRACT.md",
+      "source_location": null,
+      "weight": 1
+    },
+    {
+      "source": "docs_installer_contract_ipc_bridge",
+      "target": "docs_installer_contract_ubuntu_targets",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "D:\\app project\\sorna-vpn (1)\\docs\\INSTALLER-CONTRACT.md",
+      "source_location": null,
+      "weight": 1
+    },
+    {
+      "source": "docs_installer_contract_readiness_gate",
+      "target": "docs_installer_contract_ipc_bridge",
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "D:\\app project\\sorna-vpn (1)\\docs\\INSTALLER-CONTRACT.md",
+      "source_location": null,
+      "weight": 1
+    },
+    {
+      "source": "docs_implementation_status_local_validation",
+      "target": "docs_installer_contract_readiness_gate",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "D:\\app project\\sorna-vpn (1)\\docs\\IMPLEMENTATION-STATUS.md",
+      "source_location": null,
+      "weight": 1
+    },
+    {
+      "source": "docs_implementation_status_control_plane",
+      "target": "docs_implementation_status_incomplete_features",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1,
+      "source_file": "D:\\app project\\sorna-vpn (1)\\docs\\IMPLEMENTATION-STATUS.md",
+      "source_location": null,
+      "weight": 1
+    },
+    {
+      "source": "docs_implementation_status_implemented_protocols",
+      "target": "docs_implementation_status_rollback_limits",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "D:\\app project\\sorna-vpn (1)\\docs\\IMPLEMENTATION-STATUS.md",
+      "source_location": null,
+      "weight": 1
+    },
+    {
+      "source": "readme_ubuntu_control_plane",
+      "target": "docs_implementation_status_control_plane",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "D:\\app project\\sorna-vpn (1)\\README.md",
+      "source_location": null,
+      "weight": 1
+    },
+    {
+      "source": "readme_windows_installer",
+      "target": "docs_installer_contract_ipc_bridge",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "D:\\app project\\sorna-vpn (1)\\README.md",
+      "source_location": null,
+      "weight": 1
+    }
+  ],
+  "hyperedges": [],
+  "input_tokens": 0,
+  "output_tokens": 0
+}

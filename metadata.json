@@ -1,0 +1,6 @@
+{
+  "name": "Sorna VPN",
+  "description": "Professional self-hosted VPN provisioning wizard, Windows management application, and web administration panel with real-time network topology, multi-protocol routing, and multi-location management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

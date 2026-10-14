@@ -1,0 +1,326 @@
+[
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\App.tsx",
+    "Hash": "3B2D2E33D225F48CF23DAE8927A17486E79F5B94821BC38D96937582E940BED5"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\index.css",
+    "Hash": "5ED3A4DCE5FD06FF7EA1F834E00B63AE8DE830D4280B40D1516784428C0563E5"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\main.tsx",
+    "Hash": "5580D48B0FEC68698A113D45A640B88D479DC35EB1F4B87C51F67C6CC81CEE9B"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\common\\ConfirmDialog.tsx",
+    "Hash": "442D34EC494C65CF5E7DEB470DAA22AA6E9A1A17996108A5DD787BDE36E0A72A"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\common\\ExpiryCountdown.tsx",
+    "Hash": "6D10479CBF48FD1562ED61E0E7B603546C52B318BFC8946501EF3E7EE5F5EF36"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\common\\GlassCard.tsx",
+    "Hash": "4A0B8426D1C8BDDF67E84C0724DC58309A31002129CAC16E430D194D5F1AFAC7"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\common\\Infrastructure3D.tsx",
+    "Hash": "5F8FA407D60E67B8F58FEAE8CE2DD092F741E0244D00C0F877BB6B20B02A0CA7"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\common\\MetricCard.tsx",
+    "Hash": "EDF0540A12AB2704AB81B72D31ACCD76960D9E5342323C2628755E653706C2CC"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\common\\Modal.tsx",
+    "Hash": "FAEE616C46A16E4946CBE3877582920CC5CB45DD006C376C1C8A17823D843EC1"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\common\\NetworkMap.tsx",
+    "Hash": "BF8C1C11E9ADB13C142C25CDC0F720C456435C1FE1CB6D49BC7314082B1AB9F2"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\common\\QrModal.tsx",
+    "Hash": "0CC72CC4BA7DBC0E5FEB1DAB4C441176AF293F6D5FA9CD98CB16A3C297359AB3"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\common\\StatusBadge.tsx",
+    "Hash": "4BD99A3F5CF440501CFCCB957FFE6B82B7173045E7B9235A2BA0413AD95ED8D6"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\common\\TechnicalValue.tsx",
+    "Hash": "3A016C35BDD3FE34938DDDDECEA18C82CBA4583595529559588DC5B2B0A0CF96"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\common\\TrafficChart.tsx",
+    "Hash": "C4F5BD7A79C8A4C4D491BC4851BFAEC8DE62B0BF12D3C20ADCDC8C1674816723"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\common\\TunnelTopology.tsx",
+    "Hash": "A33FE2557CED48C773CFEA6826ED75332C76FAB03C19EE18C7FBD1D964F76456"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\common\\worldMapData.ts",
+    "Hash": "A7B554C90B29C1BA4423D89B977FCD1850F7F886BD6CFB05ACDD286A64BE2535"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\inbounds\\XrayClientsSection.tsx",
+    "Hash": "FC672FA945CF8D797806C6A960A150F8EF09A86BF95E69D0A771329518ABB7EE"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\inbounds\\XrayConfigDiffModal.tsx",
+    "Hash": "E3CAE0796451365C843A9BB81B71ED3CBE656BD8B4E7A1C4DFF8FB81A33AB16F"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\inbounds\\XrayImportModal.tsx",
+    "Hash": "2AC22137323CF9F7B4C7AAF4902A1AB31D83B0973AD0FA8DC7782426D85A9436"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\inbounds\\XrayInboundDrawer.tsx",
+    "Hash": "91294B3B6359ABAC910201A56FCEE870B2BE14C7D739F5DF3133AF87123648AA"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\inbounds\\XrayInboundList.tsx",
+    "Hash": "F208B9AFA638CCA24B29A059F67863B1EFFCA3B51FBC3A7747FE82341F179DE7"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\inbounds\\XraySecuritySection.tsx",
+    "Hash": "479F44BFF07642CD34A2C051DC7043B60D124C4307E9E1A2E64B1425E96FDD0E"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\inbounds\\XrayTemplatesView.tsx",
+    "Hash": "AB68553F1F11B77A8998357563342292255B5F93B77392B7753927DC2E46E792"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\inbounds\\XrayTransportSection.tsx",
+    "Hash": "038C657978D7D896ECF2C207A6CBF9B188AB48817AB914F8405E46440BC76097"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\installer\\InstallerShell.tsx",
+    "Hash": "EE52CFA2786A1DE017F05CFE81366DD154545F273348732A80BBB27B8386EB7A"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\installer\\Step1Welcome.tsx",
+    "Hash": "368FF4C099ABABFA9C23BB0354540FFB657A5B4FFD9AEE5073D69C8778187FA8"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\installer\\Step2MainServer.tsx",
+    "Hash": "988ED72C93DF32FB045044A9FC36D84E5E3436FBD75DFE244161EAB12EC4D9DB"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\installer\\Step3MultiLocation.tsx",
+    "Hash": "051976C17FC42DBD2454C8BB81A9DC1AC264037737B8684EF43019902C1320B1"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\installer\\Step4TunnelServer.tsx",
+    "Hash": "7D97972636F7BE4182929BD7372D68F083B9269CB767BAECF47FE4B3C7E17A74"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\installer\\Step5ProtocolSelection.tsx",
+    "Hash": "89A25DEBCB4F0E24BBCC63302C3092FF5271D127B008E300FF533D83466B5CD5"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\installer\\Step6WebPanelConfig.tsx",
+    "Hash": "A4A13ED31E2036D94363BDF147794A93695A0FCFBF51C5F5A9798867F508BCF7"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\installer\\Step7ReviewInstall.tsx",
+    "Hash": "507C36D6DA235EFC540E25CD2A9E9C772280CFA5891A369CC78DB623241F1D3B"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\installer\\Step8Progress.tsx",
+    "Hash": "BD81B7D0B4293F161FA1B39231615191F32888F4647F995F6F746791F480754B"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\installer\\Step9Complete.tsx",
+    "Hash": "1FA3A160758BC9162FBBE7DFCAF23A788602239A4BD58529BADE562491B9B1DF"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\layout\\HandoffDrawer.tsx",
+    "Hash": "3DFF7E612DFFBA7620E91E57AADD626D3C6DDCB571CB70FA5701F4E1D71EF5EC"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\layout\\MasterSwitcher.tsx",
+    "Hash": "535CDF960C7DFE1F1C477493003CBA1242A0350243F243960E2C421A0229E57B"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\layout\\WebAdminShell.tsx",
+    "Hash": "C7586DA7731938AA0B37EB08130A463D30F401EDB155A5A2EAF96DE5C3F60CB0"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\layout\\WindowsAppShell.tsx",
+    "Hash": "A477F5521E92FA894C42345F1D0BA6B988263245E21A411C577215B706A90C5B"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\protocols\\SshSetupView.tsx",
+    "Hash": "1635F671E40E574D6D26DFB6F56B28DE849E635CC19D97ECE74CE8AA4EC79C49"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\protocols\\WireguardSetupView.tsx",
+    "Hash": "9DACDCEADFE16BF67A44C8C389B831835F9347EAB8F18804326B03F1078E8A99"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\routing\\BalancersManager.tsx",
+    "Hash": "087E092BDA6C0645F7766CF486CC6E7D33C49A5AEF536C2226584B598334E76B"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\routing\\ConfigDiffModal.tsx",
+    "Hash": "5D0A17C2A80F96692B6F391C89183AD5B3ED2007335E516FBDFEA85CE19B1869"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\routing\\ImportExportModal.tsx",
+    "Hash": "FF90676A1B08AA9FC146ABACF74B01D1DB5FEA6DCF8D074F9672F1650DC0B5CB"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\routing\\OutboundsManager.tsx",
+    "Hash": "BAF27379EB812774D645E9D7A6DC3ED9FB3BD0A03F106A341E45F8F7DF11B7E3"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\routing\\PresetsModal.tsx",
+    "Hash": "1A2A7F73ABA79AC6C8F948DADBD414D14D4B75725310F22A2B97BAB55DE55DD9"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\routing\\RouteSimulator.tsx",
+    "Hash": "31CDBC80A91627BEDB74A3DF0665D7E0CDE08BD223F00F97CC24237940CA14FF"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\routing\\RoutingOverview.tsx",
+    "Hash": "F721A5EEB23507AF835407FC9CDD543998289B5DAEA7AE3932FCED80DBCED583"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\routing\\RoutingRulesTable.tsx",
+    "Hash": "693E0E31E2E5C74BDA2A9A365FFEF3EF9671701145E045D0C8BA77421EEA50B0"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\routing\\RuleEditorModal.tsx",
+    "Hash": "7448022A2D3B5E73CEE15168F6F47A620FD8A725942033D7FAC29C94DE8EED47"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\screens\\CertificatesScreen.tsx",
+    "Hash": "BA136A4421BC6A1D8CB30AF3A12429F26CC519024763242D1C4A4CB78FBF4634"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\screens\\ClientsScreen.tsx",
+    "Hash": "6E260B5EFD37E3C29D5C30D65E75FFCEF9D87E10A34FCE4AC90DD5409432DBD5"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\screens\\CountryRoutingScreen.tsx",
+    "Hash": "9E6257C28EB03478D79F9E6CE3CF0BE033AC9FA62626C2D1E340F2B89A937A02"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\screens\\DashboardScreen.tsx",
+    "Hash": "F24380CFC9F1FD0B10C44EA904172AA8CF9113592496B580E4762CA1025DA525"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\screens\\HelpCenterScreen.tsx",
+    "Hash": "6C064CFBAD47B703972D0E045D92AD1D8A5A6DCD7313047AF313867669D5B102"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\screens\\LogsScreen.tsx",
+    "Hash": "9DC7DE18B519529FF3B15C9F9F7296CB72C3518E04A07B89D77AEE55034248F7"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\screens\\MultiLocationScreen.tsx",
+    "Hash": "012D7B78DA6DFDEEE04FF9F696CA46507393F0105031240D7AF2F6FF88897AC1"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\screens\\ProtocolsScreen.tsx",
+    "Hash": "D50303EF381436288E953A1F848E22BF4FA4F8B2D8BBC69A50390C042DEE0075"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\screens\\RoutesScreen.tsx",
+    "Hash": "D751145E6C2520468D419DFB95CD7AEB34AF59A1BCCAE13CA9762BDF0200142B"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\screens\\ServersScreen.tsx",
+    "Hash": "586EAFDDFC0E21FAB8962625B2D2C94E725E4117E4B1306179AF3073B215FFA4"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\screens\\SettingsScreen.tsx",
+    "Hash": "AF8DEBA1ADD1D68D69F36BD2CA737366B81C0B986521FDC42247384862FCEB45"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\screens\\SubscriptionScreen.tsx",
+    "Hash": "4B82C72FE5DA8EA38470EB96D8F9271E910A8EFD42120A257C43DF0B953F33E1"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\screens\\TrafficScreen.tsx",
+    "Hash": "8DBA5BDAD48E0B660B84B9E530451E1AA918A1A6228895AF30E79110C9BB626A"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\screens\\TunnelsScreen.tsx",
+    "Hash": "00E6F04F63D3801F5F773BFCE7E7613BC712DAD5AAB6B1EE59670AB1325B5DDC"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\components\\screens\\WebLoginScreen.tsx",
+    "Hash": "8100B1EFDBB2128CAD958237E98E3D5B6A95568DDB7EA890DB423916D5E6928E"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\context\\AppContext.tsx",
+    "Hash": "5BE75C466AAF78C8C1F555BB7E523C5E494053641642C2357C7DA09C4D79A2F3"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\data\\countryProfiles.ts",
+    "Hash": "284D0B4CE926F5D64DDFD7FBAC519DA796A8F6F52C146444EE87050C3599FEF8"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\data\\helpDocs.ts",
+    "Hash": "AEB32BDA0045A001676FDAAF582B2831358CD1F05E8F4596CC5D3A552BD9B265"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\data\\initialState.ts",
+    "Hash": "97D693A2B7833A707257BAF5CE4C0D26AB852AD759AFD2555EA9447869CB3717"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\data\\protocolsCatalog.ts",
+    "Hash": "9F15B83095BF782962ED411D499F3DD2375B48858B515D3291B0D727B5E78868"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\i18n\\index.ts",
+    "Hash": "733A6ED35B8B727D97441ECDBBA0CBF04196E099C8B4DBEBD9E66FA0EA31C3AC"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\services\\apiService.ts",
+    "Hash": "BD05ED9F2B581E98AF42898CDB7A3765C5C48F7EECFDF0CF4019D941BFA672E2"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\services\\managedDomainService.ts",
+    "Hash": "7B613B450DB967F146EF8BD85FBF4F4D16C8A29D630611360C29A107048E9832"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\services\\routingService.ts",
+    "Hash": "319F99607B5C2169BB795B845008B53BB45969B7E117A0B794D8A3F2098BF0F6"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\services\\wireguardAndSshService.ts",
+    "Hash": "3EC88691A5C0DD42C60FBFEEBDFE7FC4CB1B74F78D4374B1C11F267836D11498"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\services\\xrayCapabilities.ts",
+    "Hash": "CF82E7BBF70A56095B4B2AAD339DAFA249FB33E0FFEC9E8FCB22BE667597740E"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\services\\xrayInboundService.ts",
+    "Hash": "BE870698B027BB770F063B30FD0BE48D2694FD7A28845B66074999585B6D0532"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\types\\index.ts",
+    "Hash": "26B6E9B6C40CB314B586C3BF484AC6E550C5C1C5CB974AAFCA4CCF7DB0095726"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\types\\managedDomain.ts",
+    "Hash": "D40D859B044016E7CDD3FCC50F07B511BF2D563BBAB5E0D81886481D6EFAE1F4"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\types\\routing.ts",
+    "Hash": "5F632905954B659BAF56627B51E468B401002531CEFAD3BDE83F713681CCD90D"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\types\\wireguardAndSsh.ts",
+    "Hash": "0B7BF3A0486AFD0748131F4DE74F7018B845CFB15D0AE0A5C8A9406FD44B9AEC"
+  },
+  {
+    "Path": "D:\\app project\\sorna-vpn (1)\\src\\types\\xray.ts",
+    "Hash": "B6C733FAF82C63D1450A351EDC0DC6F19DA15C3CCBFAFD065C4E0A20F3F41F77"
+  }
+]

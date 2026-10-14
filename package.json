@@ -1,0 +1,82 @@
+{
+  "name": "react-example",
+  "private": true,
+  "version": "0.0.0",
+  "main": "desktop/main.cjs",
+  "description": "Sorna Windows installer and Ubuntu SSH provisioner",
+  "author": "Sorna",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "node scripts/clean.cjs",
+    "lint": "tsc --noEmit",
+    "desktop": "npm run build && electron .",
+    "package:win": "npm run lint && npm run build && electron-builder --win nsis --x64 --publish never",
+    "test": "node --test tests/*.test.cjs"
+  },
+  "build": {
+    "appId": "net.sorna.installer",
+    "productName": "Sorna VPN",
+    "directories": {
+      "output": "artifacts/windows"
+    },
+    "files": [
+      "dist/**/*",
+      "desktop/**/*",
+      "remote/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "electronDist": "node_modules/electron/dist",
+    "npmRebuild": false,
+    "win": {
+      "target": "nsis",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Sorna Installer",
+      "include": "desktop/installer.nsh"
+    }
+  },
+  "dependencies": {
+    "qrcode.react": "^4.2.0",
+    "ssh2": "^1.17.0",
+    "tweetnacl": "1.0.3",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@google/genai": "^2.4.0",
+    "@tailwindcss/vite": "^4.1.14",
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/d3-geo": "^3.1.1",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.14.0",
+    "@types/topojson-client": "^3.1.5",
+    "@vitejs/plugin-react": "^5.0.4",
+    "autoprefixer": "^10.4.21",
+    "canvas-confetti": "^1.9.4",
+    "d3-geo": "^3.1.1",
+    "dotenv": "^17.2.3",
+    "electron": "^44.5.1",
+    "electron-builder": "^26.15.3",
+    "esbuild": "^0.25.0",
+    "express": "^4.21.2",
+    "jsqr": "^1.4.0",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "tailwindcss": "^4.1.14",
+    "topojson-client": "^3.1.0",
+    "tsx": "^4.21.0",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.3",
+    "world-atlas": "^2.0.2"
+  }
+}

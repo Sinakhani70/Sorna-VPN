@@ -1,0 +1,31 @@
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const digest=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const requireCheck=(condition,message)=>{if(!condition)throw Error(message);};
+const base=path.resolve('artifacts/windows');
+const installed=path.join(base,'separated-install-validation');
+const setup=path.join(base,'Sorna VPN Setup 0.0.0.exe');
+const packaged=path.join(base,'win-unpacked');
+const archive='resources/app.asar';
+requireCheck(digest(path.join(installed,archive))===digest(path.join(packaged,archive)),'Installed application archive differs from packaged application');
+const binary=digest(path.join(packaged,'Sorna VPN.exe'));
+for(const name of ['Sorna VPN.exe','Sorna Manager.exe'])requireCheck(digest(path.join(installed,name))===binary,'Installed executable differs: '+name);
+const checks={};
+for(const [mode,product] of [['installer','installer'],['management','management']]){
+ const file=path.join(installed,'artifacts',mode+'-smoke','smoke-result.json');
+ requireCheck(fs.statSync(file).mtimeMs>=fs.statSync(setup).mtimeMs,'Installed smoke result predates the Setup build');
+ const result=JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''));
+ requireCheck(result.product===product&&result.nodeExposed===false&&result.rootChildren>0&&result.visibleProductTabs===0,'Installed product smoke failed: '+mode);
+ if(mode==='management')requireCheck(result.passwordFields>=2&&result.text.includes('Use your web panel administrator account.'),'Installed manager does not show the admin login');
+ checks[mode]={product:result.product,nodeExposed:result.nodeExposed,rendered:true,independentEntryPoint:true,...(mode==='management'?{adminLoginShown:true}:{})};
+}
+const report={checkedAt:new Date().toISOString(),result:'PASS',setupSha256:digest(setup),installedArchiveSha256:digest(path.join(installed,archive)),installedExecutablesMatched:true,installationScope:'Upgrade of the existing project-local all-users test installation; not a clean Windows installation',checks};
+fs.writeFileSync('artifacts/feature-validation/installed-windows-package.json',JSON.stringify(report,null,2));
+const latestFile='artifacts/feature-validation/latest-windows-package.json';
+const latest=JSON.parse(fs.readFileSync(latestFile,'utf8').replace(/^\uFEFF/,''));
+requireCheck(latest.sha256===report.setupSha256,'Package report does not identify the installed Setup');
+latest.installedSetupTested=true;latest.installedSetupTestScope=report.installationScope;
+latest.nativeModesVerifiedThisBuild=true;
+latest.nativeModeScope='Installed executables after NSIS upgrade; clean Windows installation and UI login submission not tested';
+latest.nativeChecks=checks;
+fs.writeFileSync(latestFile,JSON.stringify(latest,null,2));
+console.log(JSON.stringify(report,null,2));

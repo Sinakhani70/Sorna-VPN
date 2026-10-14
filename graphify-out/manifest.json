@@ -1,0 +1,614 @@
+{
+  "metadata.json": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5990107,
+    "ast_hash": "ed6d675e2cef0b20d5cb2d74f53f15a3",
+    "semantic_hash": "ed6d675e2cef0b20d5cb2d74f53f15a3"
+  },
+  "package.json": {
+    "mtime": 1791136335.296926,
+    "seen": 1791137767.271463,
+    "ast_hash": "a65996b372794d3005c6b7a74357fcb6",
+    "semantic_hash": "a65996b372794d3005c6b7a74357fcb6"
+  },
+  "src/App.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5990324,
+    "ast_hash": "096b0fc64e69aae86d7ae39893715612",
+    "semantic_hash": "096b0fc64e69aae86d7ae39893715612"
+  },
+  "src/components/common/ConfirmDialog.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.599036,
+    "ast_hash": "085ed561b1ee185dbe6a5024e9d52173",
+    "semantic_hash": "085ed561b1ee185dbe6a5024e9d52173"
+  },
+  "src/components/common/ExpiryCountdown.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.599053,
+    "ast_hash": "9354ec65739daa7c63d80300080e854b",
+    "semantic_hash": "9354ec65739daa7c63d80300080e854b"
+  },
+  "src/components/common/GlassCard.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.599057,
+    "ast_hash": "8a1bb802d087cddf57669ff47c3b39bd",
+    "semantic_hash": "8a1bb802d087cddf57669ff47c3b39bd"
+  },
+  "src/components/common/Infrastructure3D.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5990608,
+    "ast_hash": "9e06bc3e4c6464bb3c4f3c5f4577049b",
+    "semantic_hash": "9e06bc3e4c6464bb3c4f3c5f4577049b"
+  },
+  "src/components/common/MetricCard.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5990639,
+    "ast_hash": "62456c3f08d1d3ed4d7690fcd8839ece",
+    "semantic_hash": "62456c3f08d1d3ed4d7690fcd8839ece"
+  },
+  "src/components/common/Modal.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5990689,
+    "ast_hash": "4e2891482c5d9de8540fd002024bbe6d",
+    "semantic_hash": "4e2891482c5d9de8540fd002024bbe6d"
+  },
+  "src/components/common/NetworkMap.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5990732,
+    "ast_hash": "63d58af84d9f99159821aace929ca6dd",
+    "semantic_hash": "63d58af84d9f99159821aace929ca6dd"
+  },
+  "src/components/common/QrModal.tsx": {
+    "mtime": 1791136120.6658435,
+    "seen": 1791137767.2714894,
+    "ast_hash": "835dc1a6af73fb3f9585333f6e43023c",
+    "semantic_hash": "835dc1a6af73fb3f9585333f6e43023c"
+  },
+  "src/components/common/StatusBadge.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5990813,
+    "ast_hash": "98773d53f73a4970bdfa0bc9b3a4a6ed",
+    "semantic_hash": "98773d53f73a4970bdfa0bc9b3a4a6ed"
+  },
+  "src/components/common/TechnicalValue.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5990844,
+    "ast_hash": "98aabf5793b4a26bde34d2d298c452a8",
+    "semantic_hash": "98aabf5793b4a26bde34d2d298c452a8"
+  },
+  "src/components/common/TrafficChart.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5990877,
+    "ast_hash": "2d273fc630375ff3f37eea4556e3c984",
+    "semantic_hash": "2d273fc630375ff3f37eea4556e3c984"
+  },
+  "src/components/common/TunnelTopology.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5990913,
+    "ast_hash": "a348e764e284fa0e85b16214ff83b0e9",
+    "semantic_hash": "a348e764e284fa0e85b16214ff83b0e9"
+  },
+  "src/components/common/worldMapData.ts": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.599095,
+    "ast_hash": "a3cafd2ec05eaee2cd9553ecf3f6e009",
+    "semantic_hash": "a3cafd2ec05eaee2cd9553ecf3f6e009"
+  },
+  "src/components/inbounds/XrayClientsSection.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.599099,
+    "ast_hash": "327ebea9234c2905b844c472a77b53b2",
+    "semantic_hash": "327ebea9234c2905b844c472a77b53b2"
+  },
+  "src/components/inbounds/XrayConfigDiffModal.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5991051,
+    "ast_hash": "65bbbc4ba48f357b133f07ba4320bf0d",
+    "semantic_hash": "65bbbc4ba48f357b133f07ba4320bf0d"
+  },
+  "src/components/inbounds/XrayImportModal.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.599109,
+    "ast_hash": "41317c67d15cc90a9f448fd53fbe8341",
+    "semantic_hash": "41317c67d15cc90a9f448fd53fbe8341"
+  },
+  "src/components/inbounds/XrayInboundDrawer.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5991127,
+    "ast_hash": "01810bf7f3ec139a530ad2d6de00e786",
+    "semantic_hash": "01810bf7f3ec139a530ad2d6de00e786"
+  },
+  "src/components/inbounds/XrayInboundList.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5991168,
+    "ast_hash": "a9d05e65251de763ba871f24cb0e61d7",
+    "semantic_hash": "a9d05e65251de763ba871f24cb0e61d7"
+  },
+  "src/components/inbounds/XraySecuritySection.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.59912,
+    "ast_hash": "e19edb2a5e6b52030b9d944844ff537d",
+    "semantic_hash": "e19edb2a5e6b52030b9d944844ff537d"
+  },
+  "src/components/inbounds/XrayTemplatesView.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5991266,
+    "ast_hash": "df01ff84fb889c23461fb8adf592f5d7",
+    "semantic_hash": "df01ff84fb889c23461fb8adf592f5d7"
+  },
+  "src/components/inbounds/XrayTransportSection.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5991309,
+    "ast_hash": "6805828f9dda2428b00918874b22918a",
+    "semantic_hash": "6805828f9dda2428b00918874b22918a"
+  },
+  "src/components/installer/InstallerShell.tsx": {
+    "mtime": 1791137148.4370418,
+    "seen": 1791137767.27152,
+    "ast_hash": "9140e0a4b99d516c21ade081ecc2b7be",
+    "semantic_hash": "9140e0a4b99d516c21ade081ecc2b7be"
+  },
+  "src/components/installer/Step1Welcome.tsx": {
+    "mtime": 1791137145.319588,
+    "seen": 1791137767.2715218,
+    "ast_hash": "e8cfab19cde2eaff327fd240fdd8629a",
+    "semantic_hash": "e8cfab19cde2eaff327fd240fdd8629a"
+  },
+  "src/components/installer/Step2MainServer.tsx": {
+    "mtime": 1791134579.2886941,
+    "seen": 1791137767.2715232,
+    "ast_hash": "93e6db25c4eeb8cc569c681a61e1e0fa",
+    "semantic_hash": "93e6db25c4eeb8cc569c681a61e1e0fa"
+  },
+  "src/components/installer/Step3MultiLocation.tsx": {
+    "mtime": 1791134582.2233984,
+    "seen": 1791137767.271525,
+    "ast_hash": "7c31ab997f15870884792b0b798c6e8c",
+    "semantic_hash": "7c31ab997f15870884792b0b798c6e8c"
+  },
+  "src/components/installer/Step4TunnelServer.tsx": {
+    "mtime": 1791134585.2794988,
+    "seen": 1791137767.2715266,
+    "ast_hash": "5cb6ee0073dc29cd25dfa42268e3974a",
+    "semantic_hash": "5cb6ee0073dc29cd25dfa42268e3974a"
+  },
+  "src/components/installer/Step5ProtocolSelection.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5991535,
+    "ast_hash": "74bc7f36739873e9c01ca49da8368109",
+    "semantic_hash": "74bc7f36739873e9c01ca49da8368109"
+  },
+  "src/components/installer/Step6WebPanelConfig.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5991597,
+    "ast_hash": "7666e74f99a93f8da5d3e89ec24f15c4",
+    "semantic_hash": "7666e74f99a93f8da5d3e89ec24f15c4"
+  },
+  "src/components/installer/Step7ReviewInstall.tsx": {
+    "mtime": 1791134851.7195203,
+    "seen": 1791137767.2715328,
+    "ast_hash": "2c35b8dbbe9cb61d0460dfe1196c62ec",
+    "semantic_hash": "2c35b8dbbe9cb61d0460dfe1196c62ec"
+  },
+  "src/components/installer/Step8Progress.tsx": {
+    "mtime": 1791134676.8682294,
+    "seen": 1791137767.2715344,
+    "ast_hash": "766706917d01c071ec7903e448fe1ef0",
+    "semantic_hash": "766706917d01c071ec7903e448fe1ef0"
+  },
+  "src/components/installer/Step9Complete.tsx": {
+    "mtime": 1791135690.782112,
+    "seen": 1791137767.271536,
+    "ast_hash": "dcf621585d322b251163ffd639d6b926",
+    "semantic_hash": "dcf621585d322b251163ffd639d6b926"
+  },
+  "src/components/layout/HandoffDrawer.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5991735,
+    "ast_hash": "f1767ff4d73ed65215b142038ada7acd",
+    "semantic_hash": "f1767ff4d73ed65215b142038ada7acd"
+  },
+  "src/components/layout/MasterSwitcher.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5991774,
+    "ast_hash": "10709f82c573074f600b25761d1526c8",
+    "semantic_hash": "10709f82c573074f600b25761d1526c8"
+  },
+  "src/components/layout/WebAdminShell.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5991817,
+    "ast_hash": "6749b592c30e2676e37bc3f44d49eb0a",
+    "semantic_hash": "6749b592c30e2676e37bc3f44d49eb0a"
+  },
+  "src/components/layout/WindowsAppShell.tsx": {
+    "mtime": 1791136682.9166386,
+    "seen": 1791137767.2715442,
+    "ast_hash": "f8ef7fd2371cefb6d385e41721448869",
+    "semantic_hash": "f8ef7fd2371cefb6d385e41721448869"
+  },
+  "src/components/protocols/SshSetupView.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5991893,
+    "ast_hash": "a9ddbc58cdbd76645f40df49b995a6b0",
+    "semantic_hash": "a9ddbc58cdbd76645f40df49b995a6b0"
+  },
+  "src/components/protocols/WireguardSetupView.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5991926,
+    "ast_hash": "b5675e55ee85c99377638216a4c97677",
+    "semantic_hash": "b5675e55ee85c99377638216a4c97677"
+  },
+  "src/components/routing/BalancersManager.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5991962,
+    "ast_hash": "ea6aac944faa0d3f8837f5e5ad08ec49",
+    "semantic_hash": "ea6aac944faa0d3f8837f5e5ad08ec49"
+  },
+  "src/components/routing/ConfigDiffModal.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5991995,
+    "ast_hash": "bfec69fa4f9ade860480269fda2e85c4",
+    "semantic_hash": "bfec69fa4f9ade860480269fda2e85c4"
+  },
+  "src/components/routing/ImportExportModal.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.599203,
+    "ast_hash": "b4a9c678f305ae8f1a12eaf2f46a9a90",
+    "semantic_hash": "b4a9c678f305ae8f1a12eaf2f46a9a90"
+  },
+  "src/components/routing/OutboundsManager.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992095,
+    "ast_hash": "b054f566b8c410aac862e5795457a481",
+    "semantic_hash": "b054f566b8c410aac862e5795457a481"
+  },
+  "src/components/routing/PresetsModal.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992134,
+    "ast_hash": "9568424652c524c4489230a28bc16771",
+    "semantic_hash": "9568424652c524c4489230a28bc16771"
+  },
+  "src/components/routing/RouteSimulator.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.599217,
+    "ast_hash": "f69082916415d112c2c1a6df581c5c64",
+    "semantic_hash": "f69082916415d112c2c1a6df581c5c64"
+  },
+  "src/components/routing/RoutingOverview.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992208,
+    "ast_hash": "820abf77a5ae06889529bd1f6c4331a4",
+    "semantic_hash": "820abf77a5ae06889529bd1f6c4331a4"
+  },
+  "src/components/routing/RoutingRulesTable.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992243,
+    "ast_hash": "a646d0455a2dc701565ba6e819913117",
+    "semantic_hash": "a646d0455a2dc701565ba6e819913117"
+  },
+  "src/components/routing/RuleEditorModal.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992277,
+    "ast_hash": "924f90071dba81a08ddf429b35c2846e",
+    "semantic_hash": "924f90071dba81a08ddf429b35c2846e"
+  },
+  "src/components/screens/CertificatesScreen.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992308,
+    "ast_hash": "d5342a218113f50d8354b2918f6e17eb",
+    "semantic_hash": "d5342a218113f50d8354b2918f6e17eb"
+  },
+  "src/components/screens/ClientsScreen.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992336,
+    "ast_hash": "cb4a4b86d685a833dd0ae4b30e0cd3d8",
+    "semantic_hash": "cb4a4b86d685a833dd0ae4b30e0cd3d8"
+  },
+  "src/components/screens/CountryRoutingScreen.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992367,
+    "ast_hash": "41302c6fb04763e89f117efb35fcbdff",
+    "semantic_hash": "41302c6fb04763e89f117efb35fcbdff"
+  },
+  "src/components/screens/DashboardScreen.tsx": {
+    "mtime": 1791136685.93506,
+    "seen": 1791137767.2715771,
+    "ast_hash": "3eb2236d4a5d4c872817c4112bf0a46c",
+    "semantic_hash": "3eb2236d4a5d4c872817c4112bf0a46c"
+  },
+  "src/components/screens/HelpCenterScreen.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992424,
+    "ast_hash": "e3fee71f88888482200db59c5f327fea",
+    "semantic_hash": "e3fee71f88888482200db59c5f327fea"
+  },
+  "src/components/screens/LogsScreen.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992453,
+    "ast_hash": "e2a847a9e7ecc2305b83557251c1d63b",
+    "semantic_hash": "e2a847a9e7ecc2305b83557251c1d63b"
+  },
+  "src/components/screens/MultiLocationScreen.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992484,
+    "ast_hash": "88c0c6a75607a79bf6e78845a86d83d3",
+    "semantic_hash": "88c0c6a75607a79bf6e78845a86d83d3"
+  },
+  "src/components/screens/ProtocolsScreen.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992517,
+    "ast_hash": "73f17d25dce716be4354868851c5bb8d",
+    "semantic_hash": "73f17d25dce716be4354868851c5bb8d"
+  },
+  "src/components/screens/RoutesScreen.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.599255,
+    "ast_hash": "0e98dca968bdfe054ebe2e24ef11ad76",
+    "semantic_hash": "0e98dca968bdfe054ebe2e24ef11ad76"
+  },
+  "src/components/screens/ServersScreen.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992582,
+    "ast_hash": "e68770b70bcb3073834dc1077139750d",
+    "semantic_hash": "e68770b70bcb3073834dc1077139750d"
+  },
+  "src/components/screens/SettingsScreen.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992613,
+    "ast_hash": "84322a1247f05d8162979b4cac5b6d13",
+    "semantic_hash": "84322a1247f05d8162979b4cac5b6d13"
+  },
+  "src/components/screens/SubscriptionScreen.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992649,
+    "ast_hash": "8d7cb3626d6c888be476490ab3e0f754",
+    "semantic_hash": "8d7cb3626d6c888be476490ab3e0f754"
+  },
+  "src/components/screens/TrafficScreen.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992677,
+    "ast_hash": "0f1f302792af7fbe1efec1812fbb7b4f",
+    "semantic_hash": "0f1f302792af7fbe1efec1812fbb7b4f"
+  },
+  "src/components/screens/TunnelsScreen.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992715,
+    "ast_hash": "2875bf10b86e5205e036f823b928dc58",
+    "semantic_hash": "2875bf10b86e5205e036f823b928dc58"
+  },
+  "src/components/screens/WebLoginScreen.tsx": {
+    "mtime": 1791134930.885945,
+    "seen": 1791137767.2716002,
+    "ast_hash": "683fae342e1cfe53022a72c8aba8fc45",
+    "semantic_hash": "683fae342e1cfe53022a72c8aba8fc45"
+  },
+  "src/context/AppContext.tsx": {
+    "mtime": 1791136680.0276394,
+    "seen": 1791137767.271602,
+    "ast_hash": "88e1f4a23f18fc425eed98157131ef4f",
+    "semantic_hash": "88e1f4a23f18fc425eed98157131ef4f"
+  },
+  "src/data/countryProfiles.ts": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992813,
+    "ast_hash": "0ee2d77b9ebe6fa2887f1c6f51dbe205",
+    "semantic_hash": "0ee2d77b9ebe6fa2887f1c6f51dbe205"
+  },
+  "src/data/helpDocs.ts": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992844,
+    "ast_hash": "13711da9898547e47fff5a8f5f9e0d63",
+    "semantic_hash": "13711da9898547e47fff5a8f5f9e0d63"
+  },
+  "src/data/initialState.ts": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992877,
+    "ast_hash": "89a947039c8ef8133b85a0e0afbabc11",
+    "semantic_hash": "89a947039c8ef8133b85a0e0afbabc11"
+  },
+  "src/data/protocolsCatalog.ts": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.599291,
+    "ast_hash": "23f62c63c09fc0363906169971869322",
+    "semantic_hash": "23f62c63c09fc0363906169971869322"
+  },
+  "src/i18n/index.ts": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992944,
+    "ast_hash": "0a9b297861b5710b2984bbf48bbd7053",
+    "semantic_hash": "0a9b297861b5710b2984bbf48bbd7053"
+  },
+  "src/main.tsx": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5992982,
+    "ast_hash": "2b36426d5ad7e08ef79746aa524f4fb7",
+    "semantic_hash": "2b36426d5ad7e08ef79746aa524f4fb7"
+  },
+  "src/services/apiService.ts": {
+    "mtime": 1791135077.2334502,
+    "seen": 1791137767.2716167,
+    "ast_hash": "9675b8cf3653cbaf04c6f7a3e1af80a7",
+    "semantic_hash": "9675b8cf3653cbaf04c6f7a3e1af80a7"
+  },
+  "src/services/managedDomainService.ts": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5993078,
+    "ast_hash": "c24c29a42a4320d2fb98e7a32507fdac",
+    "semantic_hash": "c24c29a42a4320d2fb98e7a32507fdac"
+  },
+  "src/services/routingService.ts": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.599311,
+    "ast_hash": "52ed656d1f7d36582bbfdb24c7b2a343",
+    "semantic_hash": "52ed656d1f7d36582bbfdb24c7b2a343"
+  },
+  "src/services/wireguardAndSshService.ts": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.599314,
+    "ast_hash": "3fbfe126fc98b27b0db5b510d3e76d10",
+    "semantic_hash": "3fbfe126fc98b27b0db5b510d3e76d10"
+  },
+  "src/services/xrayCapabilities.ts": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5993166,
+    "ast_hash": "5df505f2211016d9782a0a5c94079784",
+    "semantic_hash": "5df505f2211016d9782a0a5c94079784"
+  },
+  "src/services/xrayInboundService.ts": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5993187,
+    "ast_hash": "f8f96bd49b227b191d513dcf3af3800c",
+    "semantic_hash": "f8f96bd49b227b191d513dcf3af3800c"
+  },
+  "src/types/index.ts": {
+    "mtime": 1791137088.3962662,
+    "seen": 1791137767.2716331,
+    "ast_hash": "7e7c5860aca5c3044754a18840e0c4ba",
+    "semantic_hash": "7e7c5860aca5c3044754a18840e0c4ba"
+  },
+  "src/types/managedDomain.ts": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5993245,
+    "ast_hash": "11c44a6d36b8eb64398db0718d722bbd",
+    "semantic_hash": "11c44a6d36b8eb64398db0718d722bbd"
+  },
+  "src/types/routing.ts": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5993273,
+    "ast_hash": "8179166c1a2e3c9b63ee007450b866e6",
+    "semantic_hash": "8179166c1a2e3c9b63ee007450b866e6"
+  },
+  "src/types/wireguardAndSsh.ts": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5993297,
+    "ast_hash": "28b2d8023a2698b6783ee1a8f814653e",
+    "semantic_hash": "28b2d8023a2698b6783ee1a8f814653e"
+  },
+  "src/types/xray.ts": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5993326,
+    "ast_hash": "f634964fa9e0fb62253beb0f72c7f87d",
+    "semantic_hash": "f634964fa9e0fb62253beb0f72c7f87d"
+  },
+  "tsconfig.json": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5993357,
+    "ast_hash": "8827451c4e35790dd3f3538c265e7d15",
+    "semantic_hash": "8827451c4e35790dd3f3538c265e7d15"
+  },
+  "vite.config.ts": {
+    "mtime": 1791134668.3954918,
+    "seen": 1791137767.2716517,
+    "ast_hash": "400784be009b0adb6f6c97f2992e4106",
+    "semantic_hash": "400784be009b0adb6f6c97f2992e4106"
+  },
+  "README.md": {
+    "mtime": 1791136771.4269536,
+    "seen": 1791137767.2716537,
+    "ast_hash": "7d53b89cd7f7199f1266b8dd865cf117",
+    "semantic_hash": "7d53b89cd7f7199f1266b8dd865cf117"
+  },
+  "index.html": {
+    "mtime": 1790570316.0,
+    "seen": 1791133370.5993445,
+    "ast_hash": "ef751a593b59763e4ac634cfa5235628",
+    "semantic_hash": "ef751a593b59763e4ac634cfa5235628"
+  },
+  "desktop/main.cjs": {
+    "mtime": 1791137082.41798,
+    "seen": 1791137767.2714446,
+    "ast_hash": "448641b92c6e2bdc7eb5724733ab175a",
+    "semantic_hash": "448641b92c6e2bdc7eb5724733ab175a"
+  },
+  "desktop/preload.cjs": {
+    "mtime": 1791137079.4524229,
+    "seen": 1791137767.27145,
+    "ast_hash": "00d4cfa02f344ac0540d56d124d7b99e",
+    "semantic_hash": "00d4cfa02f344ac0540d56d124d7b99e"
+  },
+  "desktop/ssh.cjs": {
+    "mtime": 1791135243.96706,
+    "seen": 1791137767.2714527,
+    "ast_hash": "9927ab6d65dbf07e912fb0917bc3f3e7",
+    "semantic_hash": "9927ab6d65dbf07e912fb0917bc3f3e7"
+  },
+  "desktop/validation.cjs": {
+    "mtime": 1791137091.4045753,
+    "seen": 1791137767.271454,
+    "ast_hash": "abfebcc9ac9b200d33e721d1ffa19c7b",
+    "semantic_hash": "abfebcc9ac9b200d33e721d1ffa19c7b"
+  },
+  "remote/control_plane.py": {
+    "mtime": 1791136257.7433567,
+    "seen": 1791137767.2714646,
+    "ast_hash": "84dca2a3019c81f21d10ef34aa56ff88",
+    "semantic_hash": "84dca2a3019c81f21d10ef34aa56ff88"
+  },
+  "remote/provision.py": {
+    "mtime": 1791137308.2468593,
+    "seen": 1791137767.2714663,
+    "ast_hash": "623373ddffc6770e83b8c33de7aa44f3",
+    "semantic_hash": "623373ddffc6770e83b8c33de7aa44f3"
+  },
+  "scripts/run-ubuntu.sh": {
+    "mtime": 1791133137.9852579,
+    "seen": 1791137767.271468,
+    "ast_hash": "56490feb01c18fcf6c349bafdc230c16",
+    "semantic_hash": "56490feb01c18fcf6c349bafdc230c16"
+  },
+  "src/services/desktopProvisioning.ts": {
+    "mtime": 1791137085.392138,
+    "seen": 1791137767.2716186,
+    "ast_hash": "9a5af874948ea07334ad938207625eff",
+    "semantic_hash": "9a5af874948ea07334ad938207625eff"
+  },
+  "src/services/liveMode.ts": {
+    "mtime": 1791135073.9968715,
+    "seen": 1791137767.27162,
+    "ast_hash": "9a43b6fa74293791d78e6dc01825df58",
+    "semantic_hash": "9a43b6fa74293791d78e6dc01825df58"
+  },
+  "tests/installer.test.cjs": {
+    "mtime": 1791137151.3766851,
+    "seen": 1791137767.2716432,
+    "ast_hash": "09edd4dcef0f368ac6277b7d316838a6",
+    "semantic_hash": "09edd4dcef0f368ac6277b7d316838a6"
+  },
+  "tests/test_http.py": {
+    "mtime": 1791136260.9017758,
+    "seen": 1791137767.2716446,
+    "ast_hash": "b768b2a6f55cff091ac13693363d5f3f",
+    "semantic_hash": "b768b2a6f55cff091ac13693363d5f3f"
+  },
+  "tests/test_remote.py": {
+    "mtime": 1791137486.488738,
+    "seen": 1791137767.271646,
+    "ast_hash": "adf010e2ad63e849d9a4020b1b956cab",
+    "semantic_hash": "adf010e2ad63e849d9a4020b1b956cab"
+  },
+  "ui-source-baseline.json": {
+    "mtime": 1791132950.6988065,
+    "seen": 1791137767.2716498,
+    "ast_hash": "28054ee32cfd3f74000c661d940c65c3",
+    "semantic_hash": "28054ee32cfd3f74000c661d940c65c3"
+  },
+  "UBUNTU-READINESS.md": {
+    "mtime": 1791137762.7915025,
+    "seen": 1791137767.271655,
+    "ast_hash": "a4387bf3a228703c6d324b2ec2975832",
+    "semantic_hash": "a4387bf3a228703c6d324b2ec2975832"
+  },
+  "docs/IMPLEMENTATION-STATUS.md": {
+    "mtime": 1791137762.783496,
+    "seen": 1791137767.2716568,
+    "ast_hash": "3a2db68c4dbb8ddacffbe6cc484a63a9",
+    "semantic_hash": "3a2db68c4dbb8ddacffbe6cc484a63a9"
+  },
+  "docs/INSTALLER-CONTRACT.md": {
+    "mtime": 1791136763.351428,
+    "seen": 1791137767.271658,
+    "ast_hash": "2151e55fb2a3128a98a5864f102946b7",
+    "semantic_hash": "2151e55fb2a3128a98a5864f102946b7"
+  }
+}
