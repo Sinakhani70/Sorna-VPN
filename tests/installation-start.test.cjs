@@ -81,3 +81,30 @@ test('completed phase without final preparation evidence cannot unlock provision
   assert.equal(node.ubuntuPrepared,undefined);
  }
 });
+
+test('prepareDomains respects chosen provider and falls back to traefik.me if a-i.sh times out',async()=>{
+  const calls=[];
+  const mockAllocate=async opts=>{
+    calls.push(opts);
+    if(typeof opts==='object'&&opts.provider==='traefik.me'){
+      return {hostname:'sorna-91-107-248-150.traefik.me',publicIp:opts.ip,provider:'traefik.me'};
+    }
+    if(typeof opts==='object'&&opts.provider==='nip.io'){
+      return {hostname:'sorna-91-107-248-150.nip.io',publicIp:opts.ip,provider:'nip.io'};
+    }
+    // Simulate a-i.sh timing out
+    throw Error('Initial hostname DNS verification timed out; SSH and server updates have not started');
+  };
+
+  // Test 1: Node configured with provider 'nip.io'
+  const draftNip={mainServer:{ip:'91.107.248.150',provider:'nip.io'},webPanel:{domain:''}};
+  const resNip=await prepareDomains(draftNip,mockAllocate);
+  assert.equal(resNip.mainServer.sshHost,'sorna-91-107-248-150.nip.io');
+
+  // Test 2: Node without provider defaults to a-i.sh, times out, and automatically falls back to traefik.me
+  const draftFallback={mainServer:{ip:'91.107.248.150'},webPanel:{domain:''}};
+  const resFallback=await prepareDomains(draftFallback,mockAllocate);
+  assert.equal(resFallback.mainServer.sshHost,'sorna-91-107-248-150.traefik.me');
+  assert.equal(resFallback.webPanel.domain,'sorna-91-107-248-150.traefik.me');
+});
+

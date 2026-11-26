@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Copy, Check, Eye, EyeOff } from 'lucide-react';
+import { copyToClipboard } from '../../utils/clipboard';
 
 interface TechnicalValueProps {
   value: string;
@@ -19,9 +20,9 @@ export const TechnicalValue: React.FC<TechnicalValueProps> = ({
   const [copied, setCopied] = useState(false);
   const [revealed, setRevealed] = useState(!masked);
 
-  const handleCopy = (e: React.MouseEvent) => {
+  const handleCopy = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    navigator.clipboard.writeText(value);
+    await copyToClipboard(value);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

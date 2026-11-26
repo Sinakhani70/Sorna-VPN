@@ -34,7 +34,7 @@ async function preflightAll(draft,verify,notify=()=>{},transport=ssh){
       if(info.installed&&info.nodeId!==node.id)throw Error('The installed node identity differs from the selected location: '+node.id);
       if(info.installed&&node.id!=='tunnel-entry'){
         const actual=info.assignments,expectedPorts=ports({...draft,mainServer:node.target});
-        if(!actual||!Array.isArray(actual.selectedProtocolIds)||!actual.ports||typeof actual.ports!=='object'||Array.isArray(actual.ports)||Object.entries(actual.ports).some(([name,port])=>expectedPorts[name]!==port)||actual.selectedProtocolIds.some(name=>!draft.selectedProtocolIds.includes(name))||actual.domain!==draft.webPanel.domain||actual.panelPort!==draft.webPanel.port||actual.panelTls!==draft.webPanel.enableTls)throw Error('Existing protocol, domain, port or TLS assignments require migration on '+node.id+'; installation has not started');
+        if(!actual||!Array.isArray(actual.selectedProtocolIds)||!actual.ports||typeof actual.ports!=='object'||Array.isArray(actual.ports)||Object.entries(actual.ports).some(([name,port])=>expectedPorts[name]!==port)||actual.selectedProtocolIds.some(name=>!draft.selectedProtocolIds.includes(name))||(node.id!=='main'&&(actual.domain!==draft.webPanel.domain||actual.panelPort!==draft.webPanel.port||actual.panelTls!==draft.webPanel.enableTls)))throw Error('Existing protocol, domain, port or TLS assignments require migration on '+node.id+'; installation has not started');
       }
       opened.at(-1).info=info;notify({id:node.id,status:'completed',serverTarget:node.target.ip});
     }

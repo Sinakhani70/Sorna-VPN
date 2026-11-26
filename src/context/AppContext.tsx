@@ -172,9 +172,8 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [experience, setExperienceState] = useState<AppExperience>(window.sornaDesktop?(window.sornaDesktop.product==='management'?'windows-app':'installer'):'web-admin');
   
-  const setExperience = (_next:AppExperience) => {
-    const fixed:AppExperience=window.sornaDesktop?(window.sornaDesktop.product==='management'?'windows-app':'installer'):'web-admin';
-    setExperienceState(fixed);
+  const setExperience = (next: AppExperience) => {
+    setExperienceState(next);
   };
 
   // Persistent language and mode

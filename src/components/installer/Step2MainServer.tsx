@@ -5,6 +5,7 @@ import { desktopBridge } from '../../services/desktopProvisioning';
 import { apiService } from '../../services/apiService';
 import { Server, Key, Lock, AlertCircle, CheckCircle2, Loader2, Info, Globe, Sparkles, RefreshCw, Copy, Check, ShieldCheck, ChevronDown, ChevronUp } from 'lucide-react';
 import { TechnicalValue } from '../common/TechnicalValue';
+import { copyToClipboard } from '../../utils/clipboard';
 import { ManagedDomainWorkflowState, ManagedDomainError, AcmeChallengeType } from '../../types/managedDomain';
 
 export const Step2MainServer: React.FC = () => {
@@ -20,18 +21,50 @@ export const Step2MainServer: React.FC = () => {
   const [domainError, setDomainError] = useState<ManagedDomainError | null>(null);
   const [challengeType, setChallengeType] = useState<AcmeChallengeType>('HTTP-01');
   const [copiedDomain, setCopiedDomain] = useState(false);
+  const [enableFreeDomain, setEnableFreeDomain] = useState<boolean>(Boolean(installerDraft.mainServer.domain));
+  const [freeDomainProvider, setFreeDomainProvider] = useState<'a-i.sh' | 'nip.io' | 'traefik.me'>(
+    (installerDraft.mainServer.provider && installerDraft.mainServer.provider !== 'sslip.io' ? installerDraft.mainServer.provider : 'a-i.sh') as any
+  );
 
   const main = installerDraft.mainServer;
+
+  const isManagedOrPlaceholderDomain = (d?: string) =>
+    !d ||
+    d === 'vpn.mydomain.com' ||
+    d.endsWith('.a-i.sh') ||
+    d.endsWith('.nip.io') ||
+    d.endsWith('.traefik.me') ||
+    d.endsWith('.sslip.io');
+
+  const handleSelectProvider = (prov: 'a-i.sh' | 'nip.io' | 'traefik.me') => {
+    setFreeDomainProvider(prov);
+    const ip = main.ip.trim();
+    const dashed = ip.replaceAll('.', '-');
+    const newDomain = ip ? `sorna-${dashed}.${prov}` : '';
+    if (newDomain) {
+      setAcquiredDomain(newDomain);
+    }
+    updateInstallerDraft(prev => ({
+      ...prev,
+      mainServer: {
+        ...prev.mainServer,
+        provider: prov,
+        ...(newDomain ? { domain: newDomain } : {})
+      },
+      ...(newDomain ? { webPanel: { ...prev.webPanel, domain: isManagedOrPlaceholderDomain(prev.webPanel.domain) ? newDomain : prev.webPanel.domain } } : {})
+    }));
+  };
 
   const handleTestConnection = async () => {
     setTesting(true);
     setTestResult(null);
     const bridge=desktopBridge();
-    if(bridge){
+    if(bridge && enableFreeDomain){
       try{
-        const domain=await bridge.freeDomain(main.ip.trim());
+        const payload = { ip: main.ip.trim(), provider: freeDomainProvider };
+        const domain=await bridge.freeDomain(payload);
         setAcquiredDomain(domain.hostname);
-        updateInstallerDraft(prev=>({...prev,mainServer:{...prev.mainServer,domain:domain.hostname},webPanel:{...prev.webPanel,domain:!prev.webPanel.domain||prev.webPanel.domain.endsWith('.sslip.io')||prev.webPanel.domain==='vpn.mydomain.com'?domain.hostname:prev.webPanel.domain}}));
+        updateInstallerDraft(prev=>({...prev,mainServer:{...prev.mainServer,domain:domain.hostname,provider:freeDomainProvider},webPanel:{...prev.webPanel,domain:isManagedOrPlaceholderDomain(prev.webPanel.domain)?domain.hostname:prev.webPanel.domain}}));
       }catch(error){
         setTesting(false);
         setTestResult(error instanceof Error?error.message:'Domain verification failed');
@@ -43,7 +76,7 @@ export const Step2MainServer: React.FC = () => {
       mainServer: { ...prev.mainServer, testStatus: 'testing' }
     }));
 
-    const res = await apiService.testSSHConnection(main.ip, main.sshPort, main.sshUsername, main.authMethod, main, true);
+    const res = await apiService.testSSHConnection(main.ip, main.sshPort, main.sshUsername, main.authMethod, { ...main, provider: freeDomainProvider }, true);
     setTesting(false);
 
     if (res.success) {
@@ -78,50 +111,45 @@ export const Step2MainServer: React.FC = () => {
     };
 
     try {
-      const bridge=desktopBridge();
-      if(bridge){
-        const dom=await bridge.freeDomain(main.ip.trim());
+      const bridge = desktopBridge();
+      const payload = { ip: main.ip.trim(), provider: freeDomainProvider };
+
+      if (bridge) {
+        addLog('GENERATING_HOSTNAME', language === 'fa' ? `در حال استعلام و اختصاص دامنه ${freeDomainProvider}...` : `Connecting & verifying DNS via ${freeDomainProvider}...`);
+        const dom = await bridge.freeDomain(payload);
         setAcquiredDomain(dom.hostname);
-        addLog('DNS_VERIFIED', language==='fa'?'DNS تأیید شد؛ گواهی TLS هنگام نصب دریافت می‌شود.':'DNS verified; TLS certificate will be obtained during installation.');
-        updateInstallerDraft(prev=>({...prev,mainServer:{...prev.mainServer,domain:dom.hostname},webPanel:{...prev.webPanel,domain:dom.hostname}}));
+        addLog('DNS_VERIFIED', language === 'fa' ? `دامنه ${dom.hostname} با موفقیت به آی‌پی متصل و DNS تأیید شد.` : `DNS verified for ${dom.hostname}; TLS will be issued during install.`);
+        updateInstallerDraft(prev => ({
+          ...prev,
+          mainServer: { ...prev.mainServer, domain: dom.hostname, provider: freeDomainProvider },
+          webPanel: { ...prev.webPanel, domain: dom.hostname }
+        }));
         return;
       }
-      const locationSlug = main.name?.toLowerCase().includes('germany') || main.name?.toLowerCase().includes('آلمان') ? 'de' : 'node';
-      const dom = await createManagedDomain(
-        {
-          serverId: 'srv-main-installer',
-          publicIp: main.ip.trim(),
-          serverSlug: main.name || 'Primary-Node',
-          locationCode: locationSlug,
-          challengeType: challengeType,
-          keyType: 'ECC-P256',
-          autoRenew: true
-        },
-        (state, log) => {
-          addLog(state, log);
-        }
-      );
 
-      setAcquiredDomain(dom.hostname);
+      // Browser fallback (dev mode without bridge):
+      const dashed = main.ip.trim().replaceAll('.', '-');
+      let dom = `sorna-${dashed}.a-i.sh`;
+      if (freeDomainProvider === 'nip.io') {
+        dom = `sorna-${dashed}.nip.io`;
+      } else if (freeDomainProvider === 'traefik.me') {
+        dom = `sorna-${dashed}.traefik.me`;
+      } else if (freeDomainProvider === 'a-i.sh') {
+        dom = `sorna-${dashed}.a-i.sh`;
+      }
+      setAcquiredDomain(dom);
       setDomainWorkflowState('ACTIVE');
-      
-      // Update installer draft with new acquired domain for mainServer and webPanel
+      addLog('DNS_VERIFIED', `${freeDomainProvider}: ${dom}`);
       updateInstallerDraft(prev => ({
         ...prev,
-        mainServer: {
-          ...prev.mainServer,
-          domain: dom.hostname
-        },
-        webPanel: {
-          ...prev.webPanel,
-          domain: dom.hostname
-        }
+        mainServer: { ...prev.mainServer, domain: dom, provider: freeDomainProvider },
+        webPanel: { ...prev.webPanel, domain: dom }
       }));
     } catch (err: any) {
-      const errorObj: ManagedDomainError = err.state ? err : {
+      const errorObj: ManagedDomainError = {
         state: 'ACME_FAILED',
-        humanReason: 'Domain allocation or DNS-01 verification failed.',
-        humanReasonFa: 'تخصیص دامنه یا اعتبارسنجی DNS-01 کلودفلر با خطا مواجه شد.',
+        humanReason: 'Domain allocation or DNS update failed.',
+        humanReasonFa: 'تخصیص یا اعتبارسنجی دامنه با خطا مواجه شد.',
         technicalDetails: String(err?.message || err),
         timestamp: new Date().toISOString()
       };
@@ -189,10 +217,26 @@ export const Step2MainServer: React.FC = () => {
               type="text"
               dir="ltr"
               value={main.ip}
-              onChange={(e) => updateInstallerDraft(prev => ({
-                ...prev,
-                mainServer: { ...prev.mainServer, ip: e.target.value, testStatus: 'idle', connectionTested: false }
-              }))}
+              onChange={(e) => {
+                const val = e.target.value;
+                const dashed = val.trim().replaceAll('.', '-');
+                const autoDomain = (enableFreeDomain && val.trim().split('.').length === 4)
+                  ? `sorna-${dashed}.${freeDomainProvider}`
+                  : undefined;
+                updateInstallerDraft(prev => ({
+                  ...prev,
+                  mainServer: {
+                    ...prev.mainServer,
+                    ip: val,
+                    testStatus: 'idle',
+                    connectionTested: false,
+                    provider: freeDomainProvider,
+                    ...(autoDomain ? { domain: autoDomain } : {})
+                  },
+                  ...(autoDomain ? { webPanel: { ...prev.webPanel, domain: isManagedOrPlaceholderDomain(prev.webPanel.domain) ? autoDomain : prev.webPanel.domain } } : {})
+                }));
+                if (autoDomain) setAcquiredDomain(autoDomain);
+              }}
               placeholder="185.194.218.42"
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D1216] border border-white/10 text-white text-xs font-mono focus:border-[#3BF282] focus:outline-none text-left"
             />
@@ -208,15 +252,15 @@ export const Step2MainServer: React.FC = () => {
               </div>
               <div>
                 <div className="text-xs font-bold text-white flex items-center gap-2">
-                  <span>{language === 'fa' ? 'دریافت زیردامنه رایگان برای آی‌پی (a-i.sh)' : 'Free Dedicated Domain Allocation for Server IP'}</span>
+                  <span>{language === 'fa' ? `دریافت زیردامنه رایگان برای آی‌پی (${freeDomainProvider})` : `Free Dedicated Domain Allocation for Server IP (${freeDomainProvider})`}</span>
                   <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#3BF282]/15 text-[#3BF282] border border-[#3BF282]/30">
-                    {language === 'fa' ? 'رایگان و خودکار' : 'FREE & AUTO'}
+                    {language === 'fa' ? 'رایگان / TLS دستی' : 'FREE / MANUAL TLS'}
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-400">
                   {language === 'fa' 
-                    ? 'زیردامنه رایگان a-i.sh؛ گواهی معتبر هنگام نصب دریافت می‌شود. آی‌پی پنهان نمی‌شود.'
-                    : 'Free a-i.sh hostname; trusted TLS is obtained during installation.'}
+                    ? `زیردامنه رایگان ${freeDomainProvider}؛ دریافت گواهی TLS به صورت دستی پس از نصب از بخش گواهینامه‌ها انجام می‌شود.`
+                    : `Free ${freeDomainProvider} hostname; TLS certificate is obtained manually after installation from the Certificates panel.`}
                 </div>
               </div>
             </div>
@@ -231,6 +275,115 @@ export const Step2MainServer: React.FC = () => {
             </button>
           </div>
 
+          {/* Free Domain Allocation Mode Toggle */}
+          <div className="flex items-center justify-between p-3 rounded-lg bg-black/40 border border-white/5">
+            <div className="flex items-center gap-2.5">
+              <input
+                type="checkbox"
+                id="enableFreeDomainToggle"
+                checked={enableFreeDomain}
+                onChange={(e) => {
+                  const val = e.target.checked;
+                  setEnableFreeDomain(val);
+                  if (!val) {
+                    setAcquiredDomain('');
+                    updateInstallerDraft(prev => ({
+                      ...prev,
+                      mainServer: { ...prev.mainServer, domain: '' },
+                      webPanel: { ...prev.webPanel, domain: '' }
+                    }));
+                  }
+                }}
+                className="rounded accent-sky-400 w-4 h-4 cursor-pointer"
+              />
+              <label htmlFor="enableFreeDomainToggle" className="cursor-pointer text-xs font-semibold text-slate-200">
+                {language === 'fa' ? 'تخصیص خودکار دامنه رایگان (Free Managed Domain)' : 'Auto-allocate Free Domain for IP'}
+              </label>
+            </div>
+            <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-semibold ${enableFreeDomain ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30' : 'bg-white/5 text-slate-400'}`}>
+              {enableFreeDomain ? (language === 'fa' ? 'فعال (خودکار)' : 'Auto Enabled') : (language === 'fa' ? 'غیرفعال (دستی / بدون دامنه)' : 'Disabled (Manual)')}
+            </span>
+          </div>
+
+          {/* Provider Selection Tabs (Visible when free domain is enabled) */}
+          {enableFreeDomain && (
+            <div className="space-y-3 p-3 rounded-lg bg-black/40 border border-white/5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-slate-300 block">
+                  {language === 'fa' ? 'ارائه‌دهنده سرویس دامنه رایگان (DNS Provider):' : 'Select Free DNS Provider:'}
+                </label>
+                <span className="text-[10px] text-slate-500 font-mono">
+                  {freeDomainProvider === 'a-i.sh' ? 'a-i.sh (Open-Domain)' : freeDomainProvider === 'nip.io' ? 'nip.io (Wildcard)' : freeDomainProvider === 'traefik.me' ? 'traefik.me (Wildcard)' : `${freeDomainProvider}`}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleSelectProvider('a-i.sh')}
+                  className={`p-2.5 rounded-lg border text-xs font-bold transition-all flex flex-col items-center gap-1 ${
+                    freeDomainProvider === 'a-i.sh'
+                      ? 'bg-sky-500/20 border-sky-400 text-sky-300 shadow-sm'
+                      : 'bg-black/30 border-white/10 text-slate-400 hover:border-white/20 hover:text-slate-200'
+                  }`}
+                >
+                  <span>a-i.sh</span>
+                  <span className="text-[10px] font-normal text-slate-400">{language === 'fa' ? 'بدون توکن / Open-Domain' : 'No Token / Open-Domain'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectProvider('nip.io')}
+                  className={`p-2.5 rounded-lg border text-xs font-bold transition-all flex flex-col items-center gap-1 ${
+                    freeDomainProvider === 'nip.io'
+                      ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 shadow-sm'
+                      : 'bg-black/30 border-white/10 text-slate-400 hover:border-white/20 hover:text-slate-200'
+                  }`}
+                >
+                  <span>nip.io</span>
+                  <span className="text-[10px] font-normal text-slate-400">{language === 'fa' ? 'بدون توکن / Wildcard' : 'No Token / Wildcard'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectProvider('traefik.me')}
+                  className={`p-2.5 rounded-lg border text-xs font-bold transition-all flex flex-col items-center gap-1 ${
+                    freeDomainProvider === 'traefik.me'
+                      ? 'bg-indigo-500/20 border-indigo-400 text-indigo-300 shadow-sm'
+                      : 'bg-black/30 border-white/10 text-slate-400 hover:border-white/20 hover:text-slate-200'
+                  }`}
+                >
+                  <span>traefik.me</span>
+                  <span className="text-[10px] font-normal text-slate-400">{language === 'fa' ? 'بدون توکن / Traefik' : 'No Token / Traefik'}</span>
+                </button>
+              </div>
+
+              {freeDomainProvider === 'a-i.sh' && (
+                <div className="text-[11px] text-sky-300/80 p-2.5 rounded-lg bg-sky-500/10 border border-sky-500/20 leading-relaxed">
+                  {language === 'fa'
+                    ? `زیردامنه اختصاصی sorna-${main.ip ? main.ip.replaceAll('.', '-') : 'IP'}.a-i.sh متصل به آی‌پی سرور.`
+                    : `Dedicated hostname sorna-${main.ip ? main.ip.replaceAll('.', '-') : 'IP'}.a-i.sh linked to server IP.`}
+                </div>
+              )}
+
+              {freeDomainProvider === 'nip.io' && (
+                <div className="text-[11px] text-emerald-300/80 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 leading-relaxed">
+                  {language === 'fa'
+                    ? `زیردامنه اختصاصی sorna-${main.ip ? main.ip.replaceAll('.', '-') : 'IP'}.nip.io به صورت ۱۰۰٪ خودکار و بدون نیاز به توکن به آی‌پی سرور متصل است.`
+                    : `Dedicated hostname sorna-${main.ip ? main.ip.replaceAll('.', '-') : 'IP'}.nip.io automatically resolves to your server IP without credentials.`}
+                </div>
+              )}
+
+              {freeDomainProvider === 'traefik.me' && (
+                <div className="text-[11px] text-indigo-300/80 p-2.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 leading-relaxed">
+                  {language === 'fa'
+                    ? `زیردامنه اختصاصی sorna-${main.ip ? main.ip.replaceAll('.', '-') : 'IP'}.traefik.me به صورت ۱۰۰٪ خودکار و بدون نیاز به توکن به آی‌پی سرور متصل است.`
+                    : `Dedicated hostname sorna-${main.ip ? main.ip.replaceAll('.', '-') : 'IP'}.traefik.me automatically resolves to your server IP without credentials.`}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Current Domain Status / Acquired Domain Display */}
           {acquiredDomain ? (
             <div className="p-3 rounded-lg bg-black/50 border border-[#3BF282]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -243,15 +396,15 @@ export const Step2MainServer: React.FC = () => {
                   <span>{acquiredDomain}</span>
                   <button
                     type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(acquiredDomain);
+                    onClick={async () => {
+                      await copyToClipboard(acquiredDomain);
                       setCopiedDomain(true);
                       setTimeout(() => setCopiedDomain(false), 2000);
                     }}
-                    className="p-1 rounded bg-white/10 hover:bg-white/20 text-slate-300"
+                    className="p-1 rounded bg-white/10 hover:bg-white/20 text-slate-300 transition-colors"
                     title={language === 'fa' ? 'کپی دامنه' : 'Copy'}
                   >
-                    {copiedDomain ? <Check className="w-3 h-3 text-[#3BF282]" /> : <Copy className="w-3 h-3" />}
+                    {copiedDomain ? <Check className="w-3.5 h-3.5 text-[#3BF282]" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
                 </div>
               </div>
@@ -266,14 +419,32 @@ export const Step2MainServer: React.FC = () => {
                   <RefreshCw className={`w-3.5 h-3.5 ${['GENERATING_HOSTNAME', 'CREATING_DNS', 'WAITING_FOR_DNS', 'REQUESTING_CERTIFICATE', 'INSTALLING_CERTIFICATE', 'VALIDATING_TLS'].includes(domainWorkflowState) ? 'animate-spin text-sky-400' : ''}`} />
                   <span>{language === 'fa' ? 'تولید مجدد' : 'Regenerate'}</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAcquiredDomain('');
+                    updateInstallerDraft(prev => ({
+                      ...prev,
+                      mainServer: { ...prev.mainServer, domain: '' },
+                      webPanel: { ...prev.webPanel, domain: '' }
+                    }));
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/20 text-xs font-semibold transition-colors"
+                >
+                  {language === 'fa' ? 'حذف دامنه' : 'Remove'}
+                </button>
               </div>
             </div>
           ) : (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg bg-black/40 border border-white/5">
               <div className="text-xs text-slate-300 leading-relaxed">
-                {language === 'fa'
-                  ? `برای آی‌پی ${main.ip || '(وارد نشده)'} یک ساب‌دامنه رایگان روی سرویس Anycast ایجاد کنید تا پروتکل‌های دارای TLS مانند Trojan و VLESS مستقیماً بدون خطا کار کنند.`
-                  : `Allocate a free managed subdomain for ${main.ip || 'your server'} to automatically enable TLS-secured inbounds.`}
+                {enableFreeDomain
+                  ? (language === 'fa'
+                    ? `ارائه‌دهنده را انتخاب و روی دکمه دریافت و اعتبارسنجی کلیک کنید تا دامنه اختصاصی به سرور شما متصل گردد.`
+                    : `Select your provider and click the button to bind and verify your free domain to the server.`)
+                  : (language === 'fa'
+                    ? `تخصیص خودکار غیرفعال است. می‌توانید سرور را بدون دامنه راه‌اندازی کنید، یا دامنه شخصی خود را در تنظیمات پیشرفته وارد نمایید، یا با دکمه روبرو دستی دامنه بگیرید.`
+                    : `Free domain auto-allocation is disabled. You can run domainless, set a custom domain in Advanced, or acquire one manually.`)}
               </div>
 
               <button
@@ -290,12 +461,36 @@ export const Step2MainServer: React.FC = () => {
                 ) : (
                   <>
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>{language === 'fa' ? 'دریافت دامنه رایگان برای این آی‌پی' : 'Get Free Domain For IP'}</span>
+                    <span>{language === 'fa' ? 'دریافت و اعتبارسنجی دامنه' : 'Get & Verify Free Domain'}</span>
                   </>
                 )}
               </button>
             </div>
           )}
+
+          {/* Web Panel TLS Toggle */}
+          <div className="flex items-center justify-between p-3 rounded-lg bg-black/40 border border-white/5">
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                id="step2EnableTlsCheckbox"
+                checked={installerDraft.webPanel.enableTls}
+                onChange={(e) => updateInstallerDraft(prev => ({
+                  ...prev,
+                  webPanel: { ...prev.webPanel, enableTls: e.target.checked }
+                }))}
+                className="rounded accent-[#3BF282] w-4 h-4 cursor-pointer"
+              />
+              <label htmlFor="step2EnableTlsCheckbox" className="cursor-pointer text-xs font-semibold text-slate-200">
+                {language === 'fa'
+                  ? 'دریافت خودکار گواهی امنیتی SSL/TLS هنگام نصب (پیش‌فرض: غیرفعال / دریافت دستی)'
+                  : 'Auto-issue SSL/TLS during installation (Default: Disabled / Manual)'}
+              </label>
+            </div>
+            <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold ${installerDraft.webPanel.enableTls ? 'bg-[#3BF282]/15 text-[#3BF282] border border-[#3BF282]/30' : 'bg-white/5 text-slate-400'}`}>
+              {installerDraft.webPanel.enableTls ? (language === 'fa' ? 'دریافت خودکار TLS' : 'Auto TLS') : (language === 'fa' ? 'دریافت دستی TLS (پیش‌فرض)' : 'Manual TLS (Default)')}
+            </span>
+          </div>
 
           {/* Workflow logs & pipeline indicators */}
           {domainLogs.length > 0 && (
@@ -507,7 +702,11 @@ export const Step2MainServer: React.FC = () => {
             {main.testStatus === 'unreachable' && (
               <div className="flex items-center gap-1.5 text-xs text-amber-400 font-semibold">
                 <AlertCircle className="w-4 h-4" />
-                <span>{language === 'fa' ? 'سرور در دسترس نیست یا پورت بسته است' : 'Host Unreachable / Port Closed'}</span>
+                <span>
+                  {testResult?.includes('Fingerprint') || testResult?.includes('کلید امنیتی') || testResult?.includes('verification failed')
+                    ? (language === 'fa' ? 'عدم تایید کلید امنیتی سرور (SSH Key)' : 'SSH Host Key Verification Failed')
+                    : (language === 'fa' ? 'سرور در دسترس نیست یا پورت بسته است' : 'Host Unreachable / Port Closed')}
+                </span>
               </div>
             )}
             {main.testStatus === 'timeout' && (

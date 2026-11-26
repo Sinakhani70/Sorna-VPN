@@ -279,6 +279,7 @@ export interface InstallationDraft {
     name: string;
     ip: string;
     domain: string;
+    provider?: 'sslip.io' | 'nip.io' | 'traefik.me' | 'a-i.sh';
     sshUsername: string;
     authMethod: AuthMethod;
     sshPassword?: string;

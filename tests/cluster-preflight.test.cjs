@@ -47,3 +47,13 @@ test('installed protocols permit additive selection but reject removals and chan
   assignments.ports.wireguard=51820;assignments.selectedProtocolIds.push('hysteria2');
   await assert.rejects(preflightAll(value,()=>true,()=>{},transport),/require migration/);
 });
+
+test('main server allows updating webPanel domain, port, and TLS setting without migration error',async()=>{
+  const value={...draft(),multiLocationEnabled:false,tunnelEnabled:false,selectedProtocolIds:['wireguard'],webPanel:{port:2055,domain:'sorna-91-107-248-150.traefik.me',enableTls:false}};
+  const assignments={ports:{wireguard:51820},selectedProtocolIds:['wireguard'],domain:'old.domain.example',panelPort:8888,panelTls:true};
+  const transport={connect:async()=>({end(){}}),exec:async()=>JSON.stringify({installed:true,nodeId:'main',assignments})};
+  const result=await preflightAll(value,()=>true,()=>{},transport);
+  assert.equal(result.length,1);
+  assert.equal(result[0].id,'main');
+});
+

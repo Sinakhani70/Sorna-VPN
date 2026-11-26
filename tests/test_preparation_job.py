@@ -90,5 +90,15 @@ class PreparationJobTests(unittest.TestCase):
                 self.assertNotIn('private-message',json.dumps(result))
                 journal['events'][-1]['status']='running';status_file.write_text(json.dumps(journal))
                 with self.assertRaisesRegex(ValueError,'history does not match'):p.handle({**request,'action':'status'})
+    def test_status_survives_systemctl_failure_when_journal_matches(self):
+        with tempfile.TemporaryDirectory() as folder:
+            def run(args,**kwargs):return types.SimpleNamespace(stdout='',returncode=1)
+            patches=self.setup_context(folder,run)
+            with patches[0],patches[1],patches[2],patches[3]:
+                request=self.request();p.handle(request)
+                journal={'runId':request['runId'],'sourceSha256':request['sourceSha256'],'stage':'preparation','status':'completed','sequence':2,'events':[{'sequence':1,'stage':'preparation','status':'running'},{'sequence':2,'stage':'preparation','status':'completed'}]}
+                (p.WORKSPACE/'preparation-jobs'/request['runId']/'status.json').write_text(json.dumps(journal))
+                result=p.handle({**request,'action':'status'})
+                self.assertEqual(result['phase'],'completed')
 
 if __name__=='__main__':unittest.main()

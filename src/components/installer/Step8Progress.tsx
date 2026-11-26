@@ -16,11 +16,12 @@ import {
   Download, 
   Copy,
   Server,
-  Play
+  Play,
+  RefreshCw
 } from 'lucide-react';
 
 export const Step8Progress: React.FC = () => {
-  const { setInstallerStep, installerDraft, globalDns, language, isRtl } = useApp();
+  const { setInstallerStep, installerDraft, globalDns, language, isRtl, setToast } = useApp();
   const [tasks, setTasks] = useState<InstallationTask[]>([]);
   const [showLogStream, setShowLogStream] = useState(false);
   const [simulatedFailure, setSimulatedFailure] = useState(false);
@@ -58,6 +59,31 @@ export const Step8Progress: React.FC = () => {
   const overallPercent=tasks.length?Math.min(99,Math.round(completedCount/(tasks.length+1)*100)):0;
   const handleRetry=async()=>{
     try{await desktopBridge()?.install(provisionPayload(installerDraft,globalDns));setSimulatedFailure(false);setErrorMessage('');}catch(error){setErrorMessage(String(error));}
+  };
+  const [resettingLocks, setResettingLocks] = useState(false);
+  const handleResetServerLocks = async () => {
+    setResettingLocks(true);
+    try {
+      const bridge = desktopBridge();
+      if (!bridge?.resetServerLocks) {
+        setToast?.(language === 'fa' ? 'قابلیت ریست نیازمند برنامه دسکتاپ است' : 'Reset feature requires desktop application');
+        setResettingLocks(false);
+        return;
+      }
+      setToast?.(language === 'fa' ? 'در حال متوقف کردن پردازه‌ها و پاکسازی قفل‌های سرور...' : 'Stopping daemons and clearing server locks...');
+      const res = await bridge.resetServerLocks(installerDraft.mainServer);
+      if (res.success) {
+        setToast?.(language === 'fa' ? 'پردازه‌های نصاب قبلی متوقف و قفل‌های استقرار سرور با موفقیت ریست شدند.' : 'Previous daemons stopped and server locks reset successfully.');
+        setErrorMessage('');
+        setSimulatedFailure(false);
+      } else {
+        setToast?.(res.message || (language === 'fa' ? 'خطا در ریست قفل‌های سرور' : 'Failed to reset server locks'));
+      }
+    } catch (err) {
+      setToast?.(err instanceof Error ? err.message : String(err));
+    } finally {
+      setResettingLocks(false);
+    }
   };
   const handleSimulateFailure=()=>setShowLogStream(true);
 
@@ -235,22 +261,32 @@ export const Step8Progress: React.FC = () => {
 
         {/* Expandable Technical Log Stream */}
         <div className="border border-white/10 rounded-xl overflow-hidden bg-black/60">
-          <button
-            type="button"
-            onClick={() => setShowLogStream(!showLogStream)}
-            className="w-full px-4 py-2.5 flex items-center justify-between text-xs text-slate-400 hover:text-slate-200 transition-colors"
-          >
-            <div className="flex items-center gap-2 font-mono">
+          <div className="w-full px-4 py-2.5 flex items-center justify-between text-xs text-slate-400 bg-white/[0.02] border-b border-white/5">
+            <button
+              type="button"
+              onClick={() => setShowLogStream(!showLogStream)}
+              className="flex items-center gap-2 font-mono hover:text-slate-200 transition-colors"
+            >
               <Terminal className="w-4 h-4 text-[#3BF282]" />
               <span>{language === 'fa' ? 'مشاهده لاگ‌های زنده ترمینال و ژورنال لینوکس' : 'Technical Terminal Output & Provisioner Journal'}</span>
-            </div>
-            {showLogStream ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-          </button>
+              {showLogStream ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={handleResetServerLocks}
+              disabled={resettingLocks}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 text-xs font-semibold transition-colors disabled:opacity-50"
+              title={language === 'fa' ? 'توقف پردازه‌های قبلی و پاکسازی قفل‌های موقت سرور' : 'Stop previous daemons and clear server locks'}
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${resettingLocks ? 'animate-spin text-[#3BF282]' : 'text-[#3BF282]'}`} />
+              <span>{resettingLocks ? (language === 'fa' ? 'در حال پاکسازی...' : 'Resetting...') : (language === 'fa' ? 'ریست قفل‌های سرور' : 'Reset Server Locks')}</span>
+            </button>
+          </div>
 
           {showLogStream && (
             <div
               dir="ltr"
-              className="p-3 bg-black text-slate-300 font-mono text-[11px] leading-relaxed max-h-48 overflow-y-auto space-y-1 border-t border-white/10"
+              className="p-3 bg-black text-slate-300 font-mono text-[11px] leading-relaxed max-h-48 overflow-y-auto space-y-1"
             >
               {tasks.flatMap(t=>t.logLines||[]).map((line,index)=><div key={index}>{line}</div>)}
               {errorMessage && <div className="text-red-400">{errorMessage}</div>}
@@ -270,6 +306,16 @@ export const Step8Progress: React.FC = () => {
                 : errorMessage}
             </div>
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleResetServerLocks}
+                disabled={resettingLocks}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 font-bold transition-colors disabled:opacity-50"
+                title={language === 'fa' ? 'توقف پردازه‌های قبلی و پاکسازی قفل‌های موقت سرور' : 'Stop previous daemons and clear server locks'}
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${resettingLocks ? 'animate-spin' : ''}`} />
+                <span>{resettingLocks ? (language === 'fa' ? 'در حال ریست...' : 'Resetting...') : (language === 'fa' ? 'ریست قفل‌های سرور' : 'Reset Server Locks')}</span>
+              </button>
               <button
                 type="button"
                 onClick={handleRetry}

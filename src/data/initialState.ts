@@ -425,14 +425,14 @@ export const INITIAL_GLOBAL_DNS: GlobalDnsSettings = {
   enableDoh: false,
   dohUrl: 'https://cloudflare-dns.com/dns-query',
   enableDot: false,
-  dotServer: '1dot1dot1dot1.cloudflare-dns.com:853',
+  dotServer: '1dot1dot1dot1.cloudflare-dns.com',
   status: 'active',
   lastTestedLatencyMs: 22
 };
 
 export const INITIAL_PANEL_ACCESS: PanelAccessSettings = {
   username: 'admin',
-  port: 8443,
+  port: 2055,
   httpsEnabled: true,
   sslCertificateId: 'cert-01',
   sessionTimeoutMinutes: 120
@@ -495,7 +495,7 @@ export const DEFAULT_INSTALLATION_DRAFT: InstallationDraft = {
   mainServer: {
     name: 'Germany-Frankfurt-Primary',
     ip: '185.194.218.42',
-    domain: 'vpn.mydomain.com',
+    domain: 'sorna-185-194-218-42.a-i.sh',
     sshUsername: 'root',
     authMethod: 'password',
     sshPassword: '••••••••••••',
@@ -544,19 +544,16 @@ export const DEFAULT_INSTALLATION_DRAFT: InstallationDraft = {
   },
   selectedProtocolIds: [
     'vless-reality',
-    'vless-ws-tls',
-    'trojan-tls',
     'wireguard',
-    'ssh-direct',
-    'ssh-tls'
+    'ssh-direct'
   ],
   webPanel: {
     username: 'admin',
     password: 'SornaMasterKey2026!',
     confirmPassword: 'SornaMasterKey2026!',
-    port: 8443,
-    enableTls: true,
-    domain: 'vpn.mydomain.com'
+    port: 2055,
+    enableTls: false,
+    domain: 'sorna-185-194-218-42.a-i.sh'
   }
 };
 
@@ -578,7 +575,7 @@ export const INSTALLATION_TASKS: InstallationTask[] = [
   { id: 't15', title: 'Applying geo-routing database (GeoSite & GeoIP datasets)', serverTarget: 'Germany-Frankfurt-Primary', status: 'completed', progressPercent: 100, duration: '3.6s' },
   { id: 't16', title: 'Connecting to multi-location nodes (US-Virginia, SG-Singapore)', serverTarget: 'Cluster Nodes', status: 'completed', progressPercent: 100, duration: '4.8s' },
   { id: 't17', title: 'Establishing reverse tunnel to Entry Node (IR-Tehran-Relay)', serverTarget: 'IR-Tehran-Relay', status: 'completed', progressPercent: 100, duration: '3.9s' },
-  { id: 't18', title: 'Deploying Web Administration Panel & TLS bindings (port 8443)', serverTarget: 'Germany-Frankfurt-Primary', status: 'completed', progressPercent: 100, duration: '4.1s' },
+  { id: 't18', title: 'Deploying Web Administration Panel & TLS bindings (port 2055)', serverTarget: 'Germany-Frankfurt-Primary', status: 'completed', progressPercent: 100, duration: '4.1s' },
   { id: 't19', title: 'Starting all services and verifying socket bindings', serverTarget: 'All Servers', status: 'completed', progressPercent: 100, duration: '2.5s' },
   { id: 't20', title: 'Running end-to-end handshake health checks and latency verification', serverTarget: 'All Servers', status: 'completed', progressPercent: 100, duration: '2.1s' },
   { id: 't21', title: 'Final deployment validation & generating initial subscription credentials', serverTarget: 'Sorna Control Plane', status: 'completed', progressPercent: 100, duration: '1.1s' }

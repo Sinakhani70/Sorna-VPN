@@ -1,9 +1,9 @@
-const {app,BrowserWindow,ipcMain,dialog,session,shell}=require('electron');
+const {app,BrowserWindow,ipcMain,dialog,session,shell,clipboard}=require('electron');
 const path=require('node:path');
 const fs=require('node:fs');
 const {pathToFileURL}=require('node:url');
 const {randomUUID}=require('node:crypto');
-const {installation,ports}=require('./validation.cjs');
+const {installation,ports,target:targetSchema}=require('./validation.cjs');
 const ssh=require('./ssh.cjs');
 const freeDomain=require('./free-domain.cjs');
 const {prepareDomains,prepareServers}=require('./installation-start.cjs');
@@ -83,8 +83,19 @@ function trusted(event){if(!window || event.sender!==window.webContents || event
 async function verify(endpoint,fingerprint){
   const file=path.join(app.getPath('userData'),'known-hosts.json');
   const known=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{};
-  if(known[endpoint])return known[endpoint]===fingerprint;
-  const answer=await dialog.showMessageBox(window,{type:'question',buttons:['Cancel','Trust this server'],defaultId:0,cancelId:0,title:'Verify SSH host',message:`Verify the fingerprint using your server provider console before trusting ${endpoint}.`,detail:fingerprint});
+  if(known[endpoint]===fingerprint)return true;
+  const isChanged=Boolean(known[endpoint]);
+  const answer=await dialog.showMessageBox(window,{
+    type:isChanged?'warning':'question',
+    buttons:['Cancel','Trust this server'],
+    defaultId:isChanged?0:1,
+    cancelId:0,
+    title:isChanged?'SSH host key changed':'Verify SSH host',
+    message:isChanged
+      ?`The SSH host key for ${endpoint} has changed (server might have been reinstalled).\nDo you want to trust the new fingerprint?\n\nNew: ${fingerprint}\nPrevious: ${known[endpoint]}`
+      :`Verify the fingerprint using your server provider console before trusting ${endpoint}.`,
+    detail:fingerprint
+  });
   if(answer.response!==1)return false;
   known[endpoint]=fingerprint;fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(known),{mode:0o600});return true;
 }
@@ -175,7 +186,7 @@ app.whenReady().then(()=>{
   ipcMain.handle('sorna:connection-info',event=>{trusted(event);const target=installedNodes.find(node=>node.id==='main')?.target;return target?{ip:target.ip,sshPort:target.sshPort,sshUsername:target.sshUsername}:null;});
   ipcMain.handle('sorna:admin-login',async(event,input)=>{
     trusted(event);if(!management)throw Error('Open the Windows management app to sign in');
-    const target=require('./validation.cjs').target.parse(input?.target);
+    const target=targetSchema.parse(input?.target);
     await admin.login(target,input?.username,input?.password);
     let connection;
     try{
@@ -189,17 +200,29 @@ app.whenReady().then(()=>{
     }catch(error){admin.clear();throw error;}finally{connection?.end();}
   });
   ipcMain.handle('sorna:admin-logout',async event=>{trusted(event);await admin.logout();installedTarget=null;installedNodes=loadRegistry(path.join(registryHome,'cluster-registry.json')).nodes;installedTunnels=[];});
+  ipcMain.handle('sorna:copy',(event,text)=>{
+    trusted(event);
+    if(typeof text==='string')clipboard.writeText(text);
+    return true;
+  });
   ipcMain.handle('sorna:open-management',event=>{
     trusted(event);if(management)throw Error('Management app is already open');
-    const executable=app.isPackaged?path.join(path.dirname(process.execPath),'Sorna Manager.exe'):process.execPath;
-    if(!fs.existsSync(executable))throw Error('Install the Windows management app using Sorna Setup first');
-    const args=app.isPackaged?[]:[app.getAppPath(),'--sorna-management'];
+    let executable=app.isPackaged?path.join(path.dirname(process.execPath),'Sorna Manager.exe'):process.execPath;
+    if(!fs.existsSync(executable)){
+      if(app.isPackaged && fs.existsSync(process.execPath)){
+        executable = process.execPath;
+      } else {
+        throw Error('Install the Windows management app using Sorna Setup first');
+      }
+    }
+    const args=app.isPackaged?['--sorna-management']:[app.getAppPath(),'--sorna-management'];
     require('node:child_process').spawn(executable,args,{detached:true,stdio:'ignore',windowsHide:true}).unref();
   });
-  ipcMain.handle('sorna:open-web-panel',async event=>{
+  ipcMain.handle('sorna:open-web-panel',async (event,customUrl)=>{
     trusted(event);const job=Array.from(jobs.values()).at(-1);
-    if(!job||job.status!=='completed'||!job.panelUrl)throw Error('Finish the installation first');
-    await shell.openExternal(job.panelUrl);
+    const targetUrl=(typeof customUrl==='string'&&customUrl.startsWith('http'))?customUrl:(job?.panelUrl||null);
+    if(!targetUrl)throw Error('Finish the installation first');
+    await shell.openExternal(targetUrl);
   });
   if(process.argv.includes('--sorna-smoke-test')){
     window.webContents.once('did-finish-load',async()=>{
@@ -219,8 +242,9 @@ app.whenReady().then(()=>{
     trusted(event);if(management)throw Error('Use the management sign-in form');let conn;const start=Date.now();
     try{
       if(maintenanceBusy)throw new Error('Wait for tunnel certificate maintenance to finish before changing SSH connections');
-      const domain=await freeDomain.allocate(target.ip);
-      conn=await ssh.connect({...target,sshHost:domain.hostname},verify);
+      // Connect to the address the user entered. Resolving a third-party free-DNS name
+      // here would let that DNS (or a poisoned resolver) redirect the SSH credentials.
+      conn=await ssh.connect({...target,sshHost:target.sshHost||target.ip},verify);
       const code=Buffer.from(fs.readFileSync(path.join(__dirname,'../remote/preflight.py'),'utf8')).toString('base64');
       const command=`${target.sshUsername==='root'?'':'sudo -n '}python3 -c "import base64;exec(base64.b64decode('${code}'))"`;
       const info=JSON.parse(await ssh.exec(conn,command,'',()=>{},30000));
@@ -240,9 +264,20 @@ app.whenReady().then(()=>{
       setImmediate(()=>{void runRenewals();});
       return {success:true,status:'connected',latencyMs:Date.now()-start,osInfo:info.osInfo,architecture:info.architecture};
     }
-    catch(err){return {success:false,status:'unreachable',latencyMs:Date.now()-start,errorMessage:err.message};}finally{conn?.end();}
+    catch(err){
+      const isHostDenied=err.message?.includes('verification failed')||err.message?.includes('Host denied');
+      const isAuth=err.message?.includes('authentication')||err.message?.includes('All configured authentication methods failed');
+      return {
+        success:false,
+        status:isAuth?'auth_failed':'unreachable',
+        latencyMs:Date.now()-start,
+        errorMessage:isHostDenied
+          ?'کلید امنیتی سرور (SSH Fingerprint) توسط شما تایید نشد یا با کلید قبلی ذخیره‌شده متفاوت است.'
+          :err.message
+      };
+    }finally{conn?.end();}
   });
-  ipcMain.handle('sorna:free-domain',async(event,ip)=>{trusted(event);if(management)throw Error('Open the separate installer');return freeDomain.allocate(ip);});
+  ipcMain.handle('sorna:free-domain',async(event,input)=>{trusted(event);if(management)throw Error('Open the separate installer');return freeDomain.allocate(input);});
   ipcMain.handle('sorna:plan',(event,input)=>{trusted(event);if(management)throw Error('Open the separate installer');const parsed=installation.safeParse(input);return parsed.success?{ok:true,ports:ports(parsed.data)}:{ok:false,error:parsed.error.issues.map(i=>i.message).join('\n')};});
   ipcMain.handle('sorna:install',(event,input)=>{trusted(event);if(management)throw Error('Open the separate installer');if(activeJob||maintenanceBusy)throw new Error('Installation or tunnel certificate maintenance is already running');if(clientJournal().read())throw new Error('Resolve the pending client operation before starting another installation');const draft=installation.parse(input);const job={id:randomUUID(),status:'running',events:[]};jobs.set(job.id,job);activeJob=job.id;setImmediate(()=>run(job,draft));return {jobId:job.id};});
   ipcMain.handle('sorna:status',event=>{trusted(event);const last=Array.from(jobs.values()).at(-1);return last?{jobId:last.id,status:last.status,events:last.events}:null;});
@@ -250,6 +285,17 @@ app.whenReady().then(()=>{
   ipcMain.handle('sorna:local-options',(event,input)=>{
     trusted(event);const options=require('zod').z.object({autoStart:require('zod').z.boolean(),createShortcut:require('zod').z.boolean()}).strict().parse(input);
     return require('./local-options.cjs').applyLocalOptions(app,shell,options);
+  });
+  ipcMain.handle('sorna:reset-server-locks',async(event,input)=>{
+    trusted(event);if(management)throw Error('Open the separate installer');
+    if(activeJob)throw new Error('Wait for the active installation to stop before resetting locks');
+    const t=targetSchema.parse(input);let conn;
+    try{
+      conn=await ssh.connect(t,verify);
+      const command=`${t.sshUsername==='root'?'':'sudo -n '}sh -c "systemctl stop 'sorna-provision-*' 2>/dev/null; systemctl reset-failed 'sorna-provision-*' 2>/dev/null; rm -f '/root/sorna vpn/provision-launch.lock' '/root/sorna vpn/active-provision-job.json' '/root/sorna vpn/installation-access.lock' '/etc/sorna/installation-access.lock'; rm -rf '/root/sorna vpn/provisioning-jobs'; python3 -c \\"import pathlib, json; p = pathlib.Path('/etc/sorna/installation.json'); s = pathlib.Path('/etc/sorna/settings.json'); ((p.unlink(), s.unlink()) if p.exists() and json.loads(p.read_text()).get('state') == 'running' else None)\\" 2>/dev/null"`;
+      await ssh.exec(conn,command,'',()=>{},30000);
+      return {success:true};
+    }catch(err){return {success:false,message:err.message};}finally{conn?.end();}
   });
   ipcMain.handle('sorna:rpc',async(event,request)=>{
     trusted(event);

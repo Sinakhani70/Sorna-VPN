@@ -7,16 +7,18 @@ export interface DesktopBridge {
   logout():Promise<void>;
   connectionInfo():Promise<any>;
   openManagement():Promise<void>;
-  openWebPanel():Promise<void>;
+  openWebPanel(url?:string):Promise<void>;
+  copy?(text:string):Promise<boolean>;
   onSessionExpired(callback:()=>void):()=>void;
   testSSH(target:unknown):Promise<SSHTestResult>;
-  freeDomain(ip:string):Promise<{hostname:string;dnsStatus:string;certificateStatus:string}>;
+  freeDomain(input:string|{ip:string;provider?:'sslip.io'|'nip.io'|'traefik.me'|'a-i.sh'|'duckdns'|'dynu';domain?:string;token?:string;username?:string;password?:string}):Promise<{hostname:string;dnsStatus:string;certificateStatus:string}>;
   plan(draft:unknown):Promise<{ok:boolean;ports?:Record<string,number>;error?:string}>;
   install(draft:unknown):Promise<{jobId:string}>;
   status():Promise<{jobId:string;status:string;events:ProvisionEvent[]}|null>;
   rpc(method:string,args:unknown[]):Promise<any>;
   localInfo():Promise<{installPath:string;autoStart:boolean}>;
   localOptions(options:{autoStart:boolean;createShortcut:boolean}):Promise<{success:boolean}>;
+  resetServerLocks?(target:unknown):Promise<{success:boolean;message?:string}>;
   onProgress(callback:(event:ProvisionEvent)=>void):()=>void;
 }
 declare global {interface Window {sornaDesktop?:DesktopBridge;}}

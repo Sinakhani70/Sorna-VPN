@@ -30,7 +30,8 @@ import {
   Activity,
   AlertCircle,
   Cpu,
-  Layers
+  Layers,
+  Edit3
 } from 'lucide-react';
 import { 
   SSLCertificate, 
@@ -83,6 +84,8 @@ export const CertificatesScreen: React.FC = () => {
   const [managedChallengeType, setManagedChallengeType] = useState<AcmeChallengeType>('HTTP-01');
   const [managedKeyType, setManagedKeyType] = useState<'ECC-P256' | 'RSA-2048' | 'ECC-P384'>('ECC-P256');
   const [managedAutoRenew, setManagedAutoRenew] = useState(true);
+  const [customManagedDomain, setCustomManagedDomain] = useState('');
+  const [isEditingDomain, setIsEditingDomain] = useState(false);
 
   // Mode B Interactive State Machine Execution State
   const [workflowState, setWorkflowState] = useState<ManagedDomainWorkflowState>('IDLE');
@@ -120,6 +123,12 @@ export const CertificatesScreen: React.FC = () => {
   const selectedUserServer = servers.find(s => s.id === userServerId) || servers[0];
   const selectedManagedServer = servers.find(s => s.id === managedServerId) || servers[0];
   const effectiveManagedIp = customServerIp || selectedManagedServer?.ip || '';
+
+  const serverConfiguredDomain = certificates.find(c => c.serverId === managedServerId || c.serverId === 'main' || (effectiveManagedIp && c.serverIp === effectiveManagedIp))?.domain
+    || selectedManagedServer?.domain
+    || '';
+  const defaultAutoDomain = serverConfiguredDomain || (effectiveManagedIp ? `sorna-${effectiveManagedIp.replaceAll('.', '-')}.traefik.me` : '');
+  const effectiveDomain = customManagedDomain.trim() || defaultAutoDomain;
 
   // Mode A: DNS Validation
   const handleValidateDns = async () => {
@@ -193,7 +202,8 @@ export const CertificatesScreen: React.FC = () => {
           locationCode,
           challengeType: managedChallengeType,
           keyType: managedKeyType,
-          autoRenew: managedAutoRenew
+          autoRenew: managedAutoRenew,
+          domain: effectiveDomain
         },
         (state, log, domain) => {
           if(domain)setProvisionedDomain(domain);
@@ -214,6 +224,35 @@ export const CertificatesScreen: React.FC = () => {
       setWorkflowError(errorObj);
       setWorkflowState(errorObj.state);
     } finally {setManagedBusy(false);}
+  };
+
+  // Obtain Missing Certificate (from Existing Certificates list)
+  const handleObtainMissingCert = async (cert: SSLCertificate) => {
+    setRenewingId(cert.id);
+    try {
+      const isFree = cert.domain.endsWith('.sslip.io') || cert.domain.endsWith('.nip.io') || cert.domain.endsWith('.traefik.me') || cert.domain.endsWith('.a-i.sh') || cert.domain.endsWith('.a-i.st');
+      if (isFree) {
+        await createManagedDomain({
+          serverId: cert.serverId || 'main',
+          domain: cert.domain,
+          publicIp: cert.serverIp,
+          challengeType: 'HTTP-01',
+          autoRenew: cert.autoRenew
+        });
+      } else {
+        await issueUserDomainCert({
+          domain: cert.domain,
+          serverId: cert.serverId || 'main',
+          autoRenew: cert.autoRenew,
+          keyType: cert.keyType || 'ECC-P256'
+        });
+      }
+      setToast(isRtl ? `گواهی TLS با موفقیت برای دامنه ${cert.domain} صادر شد` : `TLS certificate issued for ${cert.domain}`);
+    } catch (error) {
+      setToast(error instanceof Error ? error.message : String(error));
+    } finally {
+      setRenewingId(null);
+    }
   };
 
   // Mode B: On-Demand DNS Check
@@ -408,7 +447,7 @@ export const CertificatesScreen: React.FC = () => {
                   disabled={managedBusy}
                   onChange={(e) => {
                     setManagedServerId(e.target.value);setProvisionedDomain(null);setWorkflowState('IDLE');setWorkflowError(null);setWorkflowLogs([]);
-                    setCustomServerIp('');
+                    setCustomServerIp('');setCustomManagedDomain('');setIsEditingDomain(false);
                   }}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D1216] border border-white/10 text-white text-xs focus:border-[#3BF282] focus:outline-none"
                 >
@@ -457,12 +496,24 @@ export const CertificatesScreen: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                   <div>
-                    <label className="block text-slate-400 mb-1 font-semibold">{t('certs.managedBaseDomain')}</label>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-slate-400 font-semibold">{isRtl ? 'دامنه هاست‌نیم / دامنه سفارشی' : 'Managed Domain / Hostname'}</label>
+                      {customManagedDomain && (
+                        <button
+                          type="button"
+                          onClick={() => setCustomManagedDomain('')}
+                          className="text-[10px] text-slate-400 hover:text-white"
+                        >
+                          Reset
+                        </button>
+                      )}
+                    </div>
                     <input
                       type="text"
-                      disabled
-                      value="*.a-i.sh"
-                      className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/5 text-slate-300 font-mono text-xs"
+                      value={customManagedDomain}
+                      onChange={(e) => setCustomManagedDomain(e.target.value)}
+                      placeholder={defaultAutoDomain}
+                      className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-white font-mono text-xs focus:border-[#3BF282] focus:outline-none"
                       dir="ltr"
                     />
                   </div>
@@ -535,13 +586,62 @@ export const CertificatesScreen: React.FC = () => {
                     ? 'bg-sky-500/10 border-sky-500/30'
                     : 'bg-[#0D1216] border-white/5'
                 }`}>
-                  <div className="text-[10px] text-slate-500 uppercase font-mono">{t('certs.pipelineStep2')}</div>
-                  <div className="font-mono text-white text-[11px] font-semibold truncate" dir="ltr">
-                    {provisionedDomain?.hostname || `sorna-${effectiveManagedIp.replaceAll('.','-')}.a-i.sh`}
+                  <div className="flex items-center justify-between">
+                    <div className="text-[10px] text-slate-500 uppercase font-mono">{t('certs.pipelineStep2')}</div>
+                    {workflowState === 'IDLE' && (
+                      <button
+                        type="button"
+                        onClick={() => setIsEditingDomain(!isEditingDomain)}
+                        className="text-[10px] text-amber-400 hover:text-amber-300 flex items-center gap-1 font-mono"
+                        title={isRtl ? 'ویرایش دامنه' : 'Edit domain'}
+                      >
+                        <Edit3 className="w-2.5 h-2.5" />
+                        <span>{isEditingDomain ? (isRtl ? 'ثبت' : 'Done') : (isRtl ? 'ویرایش دامنه' : 'Edit')}</span>
+                      </button>
+                    )}
                   </div>
+                  {isEditingDomain ? (
+                    <div className="mt-1 space-y-1.5" dir="ltr">
+                      <input
+                        type="text"
+                        value={customManagedDomain}
+                        onChange={(e) => setCustomManagedDomain(e.target.value)}
+                        placeholder={defaultAutoDomain}
+                        className="w-full px-2 py-1 rounded bg-black/60 border border-amber-400/40 text-white font-mono text-[11px] focus:outline-none focus:border-[#3BF282]"
+                      />
+                      <div className="flex flex-wrap gap-1">
+                        {['a-i.sh', 'nip.io', 'traefik.me'].map(prov => {
+                          const option = effectiveManagedIp ? `sorna-${effectiveManagedIp.replaceAll('.', '-')}.${prov}` : '';
+                          return (
+                            <button
+                              key={prov}
+                              type="button"
+                              onClick={() => setCustomManagedDomain(option)}
+                              className="text-[9px] px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/10 text-slate-300 font-mono border border-white/10"
+                            >
+                              {prov}
+                            </button>
+                          );
+                        })}
+                        {serverConfiguredDomain && (
+                          <button
+                            type="button"
+                            onClick={() => setCustomManagedDomain(serverConfiguredDomain)}
+                            className="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-mono border border-sky-500/30"
+                          >
+                            Configured: {serverConfiguredDomain}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="font-mono text-white text-[11px] font-semibold truncate mt-0.5" dir="ltr" title={provisionedDomain?.hostname || effectiveDomain}>
+                      {provisionedDomain?.hostname || effectiveDomain}
+                    </div>
+                  )}
                   <div className="text-[10px] text-sky-400 flex items-center gap-1 font-semibold mt-1">
                     <Sparkles className="w-3 h-3" />
-                    <span>{workflowState === 'GENERATING_HOSTNAME' ? 'Checking...' : provisionedDomain ? 'Verified hostname' : 'Awaiting verification'}</span>
+                    <span>{workflowState === 'GENERATING_HOSTNAME' ? 'Checking...' : provisionedDomain ? 'Verified hostname' : customManagedDomain ? 'Custom domain specified' : 'Awaiting verification'}</span>
                   </div>
                 </div>
 
@@ -554,7 +654,7 @@ export const CertificatesScreen: React.FC = () => {
                     : 'bg-[#0D1216] border-white/5'
                 }`}>
                   <div className="text-[10px] text-slate-500 uppercase font-mono">{t('certs.pipelineStep3')}</div>
-                  <div className="font-semibold text-white">{provisionedDomain?.baseDomain || 'a-i.sh'} DNS</div>
+                  <div className="font-semibold text-white truncate">{provisionedDomain?.baseDomain || (effectiveDomain.split('.').slice(-2).join('.')) || 'traefik.me'} DNS</div>
                   <div className="text-[10px] text-[#3BF282] flex items-center gap-1 font-semibold mt-1">
                     {['CREATING_DNS', 'WAITING_FOR_DNS'].includes(workflowState) ? (
                       <RefreshCw className="w-3 h-3 animate-spin text-amber-400" />
@@ -1157,12 +1257,16 @@ export const CertificatesScreen: React.FC = () => {
 
                       <button
                         type="button"
-                        onClick={() => renewCertificate(cert.id)}
+                        onClick={() => cert.status === 'Missing' ? handleObtainMissingCert(cert) : renewCertificate(cert.id)}
                         disabled={renewingId === cert.id}
-                        className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white font-medium border border-white/10 transition-colors flex items-center gap-1.5"
+                        className={`px-3 py-1.5 rounded-lg font-medium border transition-colors flex items-center gap-1.5 ${
+                          cert.status === 'Missing'
+                            ? 'bg-[#3BF282]/20 text-[#3BF282] border-[#3BF282]/40 hover:bg-[#3BF282]/30 font-bold'
+                            : 'bg-white/5 hover:bg-white/10 text-white border-white/10'
+                        }`}
                       >
                         <RefreshCw className={`w-3.5 h-3.5 ${renewingId === cert.id ? 'animate-spin text-[#3BF282]' : ''}`} />
-                        <span>{t('certs.renewNow')}</span>
+                        <span>{cert.status === 'Missing' ? (isRtl ? 'دریافت گواهی TLS' : 'Get TLS Cert') : t('certs.renewNow')}</span>
                       </button>
 
                       <button

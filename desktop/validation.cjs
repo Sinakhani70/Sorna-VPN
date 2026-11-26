@@ -26,7 +26,11 @@ const dns = z.object({
   if(v.enableDot && v.preset==='custom' && !v.dotServer)ctx.addIssue({code:'custom',message:'Custom DoT requires a resolver hostname.'});
   if((v.enableDot||v.enableDoh) && ['system','nextdns'].includes(v.preset))ctx.addIssue({code:'custom',message:'Choose a named encrypted resolver or configure an explicit custom endpoint.'});
   if(v.dohUrl){try{const u=new URL(v.dohUrl);if(v.dohUrl.length>2048||u.protocol!=='https:'||u.username||u.password||u.hash||/[\s"'\\\x7f]/.test(v.dohUrl))throw 0;}catch{ctx.addIssue({code:'custom',message:'Invalid DoH HTTPS endpoint.'});}}
-  if(v.dotServer && !/^[a-zA-Z0-9.-]+$/.test(v.dotServer))ctx.addIssue({code:'custom',message:'DoT server must be a DNS hostname.'});
+  if(v.dotServer){
+    const parts=v.dotServer.split(':');
+    const host=parts[0],port=parts[1];
+    if(!/^[a-zA-Z0-9.-]+$/.test(host)||parts.length>2||(port!==undefined&&(!/^\d+$/.test(port)||Number(port)<1||Number(port)>65535)))ctx.addIssue({code:'custom',message:'DoT server must be a DNS hostname.'});
+  }
   if (v.preset !== 'system') {
     for (const ip of [...v.customServers,v.primaryDns,v.secondaryDns].filter(Boolean)) {
       if (!isIP(ip)) ctx.addIssue({code:'custom',message:'DNS resolver must be an IPv4 or IPv6 address.'});
@@ -44,7 +48,7 @@ const installation = z.object({
   additionalServers: z.array(z.unknown()).max(12), tunnelEnabled: z.boolean(),
   tunnelServer: z.unknown().optional(),
   selectedProtocolIds: z.array(z.enum(PROTOCOLS)).min(1),
-  webPanel: z.object({username:z.string().regex(/^[a-zA-Z0-9_-]{1,32}$/),password:z.string().min(12).max(256),confirmPassword:z.string(),port:z.number().int().min(1024).max(65535),enableTls:z.boolean(),domain:z.string().max(253)}),
+  webPanel: z.object({username:z.string().regex(/^[a-zA-Z0-9_-]{1,32}$/),password:z.string().min(12,'Web panel password must be at least 12 characters.').max(256),confirmPassword:z.string(),port:z.number().int().min(1024).max(65535),enableTls:z.boolean(),domain:z.string().max(253)}),
   dns: dns.optional()
 }).superRefine((v,ctx) => {
   if([8091,8093].includes(v.webPanel.port))ctx.addIssue({code:'custom',message:'Panel port is reserved for internal services.'});
@@ -75,6 +79,7 @@ const installation = z.object({
   }
   if(v.webPanel.password !== v.webPanel.confirmPassword) ctx.addIssue({code:'custom',message:'Panel passwords do not match.'});
   if(v.webPanel.port===v.mainServer.sshPort)ctx.addIssue({code:'custom',message:'Panel port cannot share the management SSH port.'});
+  if(v.webPanel.domain&&!domain.safeParse(v.webPanel.domain).success)ctx.addIssue({code:'custom',path:['webPanel','domain'],message:'Panel domain must be empty or a valid DNS hostname.'});
   const tls=v.selectedProtocolIds.some(p=>['vless-ws-tls','trojan-tls','ssh-tls','hysteria2'].includes(p)) || v.webPanel.enableTls;
   if(tls && !domain.safeParse(v.webPanel.domain).success) ctx.addIssue({code:'custom',message:'TLS requires a real public domain pointing at the main server.'});
   if(tls && ['vpn.mydomain.com','example.com'].includes(v.webPanel.domain))ctx.addIssue({code:'custom',message:'Replace the example domain with your own domain.'});
@@ -93,4 +98,4 @@ function ports(draft) {
   }
   return result;
 }
-module.exports={target,target,installation,ports,PROTOCOLS};
+module.exports={target,installation,ports,PROTOCOLS};

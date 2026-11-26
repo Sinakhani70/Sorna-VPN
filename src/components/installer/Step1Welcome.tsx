@@ -14,10 +14,11 @@ export const Step1Welcome: React.FC = () => {
   const [autoStart, setAutoStart] = useState(true);
   const [installTun, setInstallTun] = useState(false);
   const [createShortcut, setCreateShortcut] = useState(true);
+  const [panelTls, setPanelTls] = useState(false);
   useEffect(()=>{desktopBridge()?.localInfo().then(info=>{setInstallPath(info.installPath);setAutoStart(info.autoStart);}).catch(error=>setToast(String(error)));},[]);
   const next=async()=>{
     const port=Number(servicePort);if(!Number.isInteger(port)||port<1||port>65535){setToast('Enter a valid service port');return;}
-    try{await desktopBridge()?.localOptions({autoStart,createShortcut});updateInstallerDraft(prev=>({...prev,mainServer:{...prev.mainServer,name:serverName},preferredRealityPort:port}));setInstallerStep(2);}catch(error){setToast(String(error));}
+    try{await desktopBridge()?.localOptions({autoStart,createShortcut});updateInstallerDraft(prev=>({...prev,mainServer:{...prev.mainServer,name:serverName},preferredRealityPort:port,webPanel:{...prev.webPanel,enableTls:panelTls}}));setInstallerStep(2);}catch(error){setToast(String(error));}
   };
 
   return (
@@ -133,6 +134,16 @@ export const Step1Welcome: React.FC = () => {
                   className="rounded bg-[#090E12] border-white/20 text-[#3BF282] focus:ring-0 focus:ring-offset-0 w-4 h-4 cursor-pointer accent-[#3BF282]"
                 />
                 <span>Create desktop shortcut</span>
+              </label>
+
+              <label className="flex items-center gap-2.5 cursor-pointer text-slate-300 hover:text-white">
+                <input
+                  type="checkbox"
+                  checked={panelTls}
+                  onChange={(e) => setPanelTls(e.target.checked)}
+                  className="rounded bg-[#090E12] border-white/20 text-[#3BF282] focus:ring-0 focus:ring-offset-0 w-4 h-4 cursor-pointer accent-[#3BF282]"
+                />
+                <span>{isRtl ? 'فعال‌سازی خودکار گواهی SSL/TLS در نصب (پیش‌فرض: غیرفعال؛ دریافت دستی پس از نصب)' : 'Auto-enable Web Admin SSL/TLS (Default: Disabled; obtain manually later)'}</span>
               </label>
             </div>
           </div>

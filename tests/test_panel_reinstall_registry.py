@@ -16,6 +16,20 @@ class PanelReinstallRegistry(unittest.TestCase):
     def test_disabled_custom_inbound_binding_survives_reinstall(self):
         self.check_reinstall(True)
 
+    def test_panel_domain_with_nginx_directives_is_rejected_before_config_write(self):
+        for bad in ['evil.example; include /etc/passwd','a.example\nlisten 1','not a domain','x_y.example']:
+            with tempfile.TemporaryDirectory() as folder:
+                root=pathlib.Path(folder)
+                (root/'settings.json').write_text(json.dumps({'ports':{'vless-reality':18443},'selectedProtocolIds':['vless-reality']}))
+                (root/'xray.json').write_text(json.dumps({'inbounds':[{'tag':'vless-reality'}]}))
+                (root/'disabled-inbounds.json').write_text('[]')
+                real_path=type(root)
+                def redirect(value):return root/'web' if str(value)=='/var/www/sorna' else real_path(value)
+                draft={'controlPlaneSource':'fixture','provisionSource':'fixture','ports':{'vless-reality':18443},'selectedProtocolIds':['vless-reality'],'dns':{},'mainServer':{'ip':'192.0.2.1'},'webPanel':{'username':'admin','password':'fixture-password','port':18445,'domain':bad,'enableTls':False}}
+                with patch.object(p,'ROOT',root),patch.object(p.pathlib,'Path',side_effect=redirect),patch.object(p,'write') as writer,patch.object(p,'run'),patch.object(p,'unit'):
+                    with self.assertRaises(ValueError):p.panel(draft)
+                self.assertFalse([c for c in writer.call_args_list if c.args[0]=='/etc/nginx/conf.d/sorna.conf'])
+
     def check_reinstall(self,disabled):
         with tempfile.TemporaryDirectory() as folder:
             root=pathlib.Path(folder)

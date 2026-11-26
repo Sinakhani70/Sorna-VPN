@@ -9,9 +9,39 @@ async function prepareDomains(draft,allocate=freeDomain.allocate){
   const nodes=[result.mainServer,...(result.multiLocationEnabled?result.additionalServers:[]),...(result.tunnelEnabled?[result.tunnelServer]:[])];
   for(const node of nodes){
     if(isIP(node.ip)!==4)throw Error('Enter a public IPv4 address to allocate the initial SSH domain');
-    const domain=await allocate(node.ip);
+    const chosenDomain=node.domain||(node===result.mainServer&&result.webPanel?.domain&&!result.webPanel.domain.endsWith('.a-i.sh')&&!result.webPanel.domain.endsWith('.sslip.io')&&result.webPanel.domain!=='vpn.mydomain.com'?result.webPanel.domain:undefined);
+    let domain;
+    const provider = node.provider || (chosenDomain?.endsWith('.a-i.sh') ? 'a-i.sh' : chosenDomain?.endsWith('.nip.io') ? 'nip.io' : chosenDomain?.endsWith('.traefik.me') ? 'traefik.me' : (chosenDomain?.endsWith('.sslip.io') ? 'sslip.io' : undefined));
+    const invokeAllocate = async (opts) => {
+      try {
+        return await allocate(opts);
+      } catch (err) {
+        if (err instanceof TypeError && err.message?.includes('replaceAll')) {
+          return await allocate(typeof opts === 'string' ? opts : opts.ip);
+        }
+        throw err;
+      }
+    };
+
+    try {
+      if(chosenDomain || provider){
+        domain = await invokeAllocate({ ip: node.ip, domain: chosenDomain, provider });
+      } else {
+        domain = await invokeAllocate(node.ip);
+      }
+    } catch (primaryErr) {
+      if ((!provider || provider === 'a-i.sh') && /timed out|ENOTFOUND|does not match/i.test(primaryErr?.message || '')) {
+        try {
+          domain = await invokeAllocate({ ip: node.ip, provider: 'traefik.me' });
+        } catch {
+          throw primaryErr;
+        }
+      } else {
+        throw primaryErr;
+      }
+    }
     node.sshHost=domain.hostname;
-    if(node===result.mainServer&&(!result.webPanel.domain||result.webPanel.domain.endsWith('.sslip.io'))){
+    if(node===result.mainServer&&(!result.webPanel.domain||result.webPanel.domain.endsWith('.a-i.sh')||result.webPanel.domain.endsWith('.sslip.io'))){
       result.webPanel.domain=domain.hostname;
     }
   }
@@ -37,11 +67,17 @@ async function prepareServers(nodes,source,transport,notify=()=>{},options={}){
           return response;
         }catch(error){
           const disconnected=/disconnected|timed out|ECONN|not connected|No response|Channel open failure/i.test(error.message||'');
-          if(!disconnected||!options.reconnect||attempt===2)throw error;
+          if(connectNeeded&&!disconnected)throw error;
+          if(!disconnected&&action!=='status')throw error;
+          if(attempt===2)throw error;
           // A missing start acknowledgement is inspected with the same identity.
           // Never send start again after an uncertain transport outcome.
-          try{node.connection.end();}catch{}
-          connectNeeded=true;action='status';await sleep(5000);
+          if(disconnected){
+            if(!options.reconnect)throw error;
+            try{node.connection.end();}catch{}
+            connectNeeded=true;
+          }
+          action='status';await sleep(5000);
         }
       }
     };

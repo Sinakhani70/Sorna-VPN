@@ -113,5 +113,15 @@ class ProvisioningJobTests(unittest.TestCase):
                 request.update(payloadJson=frame,inputSha256=hashlib.sha256(frame.encode()).hexdigest())
                 with self.assertRaisesRegex(ValueError,'Duplicate provisioning'):p.handle(request)
                 run.assert_not_called();self.assertEqual(list(pathlib.Path(folder).iterdir()),[])
+    def test_status_survives_systemctl_failure_when_journal_matches(self):
+        with tempfile.TemporaryDirectory() as folder:
+            def run(args,**kwargs):return types.SimpleNamespace(stdout='',returncode=1)
+            patches=self.patches(folder,run)
+            with patches[0],patches[1],patches[2],patches[3]:
+                request=self.request();p.handle(request)
+                journal={**p.identity(request),'overallStatus':'completed','stage':'provisioning','status':'completed','sequence':2,'events':[{'sequence':1,'stage':'provisioning','status':'running'},{'sequence':2,'stage':'provisioning','status':'completed'}]}
+                (p.WORKSPACE/'provisioning-jobs'/request['runId']/'status.json').write_text(json.dumps(journal))
+                result=p.handle({**request,'action':'status'})
+                self.assertEqual(result['phase'],'completed')
 
 if __name__=='__main__':unittest.main()

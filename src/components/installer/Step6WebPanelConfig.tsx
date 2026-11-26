@@ -33,7 +33,7 @@ export const Step6WebPanelConfig: React.FC = () => {
 
   const canProceed = 
     panel.username.trim().length >= 3 &&
-    panel.password.length >= 6 &&
+    panel.password.length >= 12 &&
     !isMismatch &&
     isPortValid &&
     !isPortCollision;
@@ -101,9 +101,9 @@ export const Step6WebPanelConfig: React.FC = () => {
               value={panel.port}
               onChange={(e) => updateInstallerDraft(prev => ({
                 ...prev,
-                webPanel: { ...prev.webPanel, port: parseInt(e.target.value) || 8443 }
+                webPanel: { ...prev.webPanel, port: parseInt(e.target.value) || 2055 }
               }))}
-              placeholder="8443"
+              placeholder="2055"
               className={`w-full px-3.5 py-2.5 rounded-xl bg-[#0D1216] border text-white text-xs font-mono focus:outline-none text-left ${
                 isPortCollision ? 'border-red-500' : 'border-white/10 focus:border-[#3BF282]'
               }`}
@@ -117,7 +117,7 @@ export const Step6WebPanelConfig: React.FC = () => {
               </span>
             ) : (
               <span className="text-[11px] text-slate-500 mt-1 block">
-                {language === 'fa' ? 'پیشنهادی: 8443 یا 2053 (پورت‌های بالای غیر دسترسی ویژه)' : 'Recommended: 8443 or 2053 (High non-privileged TLS port)'}
+                {language === 'fa' ? 'پیشنهادی: 2055 یا 2053 (پورت‌های بالای غیر دسترسی ویژه)' : 'Recommended: 2055 or 2053 (High non-privileged TLS port)'}
               </span>
             )}
           </div>
@@ -128,7 +128,7 @@ export const Step6WebPanelConfig: React.FC = () => {
           {/* Password */}
           <div>
             <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-              {language === 'fa' ? 'رمز عبور اصلی مدیر پنل' : 'Administrator Master Password'} <span className="text-red-400">*</span>
+              {language === 'fa' ? 'رمز عبور اصلی مدیر پنل (حداقل ۱۲ کاراکتر)' : 'Administrator Master Password (min 12 chars)'} <span className="text-red-400">*</span>
             </label>
             <div className="relative">
               <input
@@ -160,6 +160,15 @@ export const Step6WebPanelConfig: React.FC = () => {
               </div>
               <span className="text-[11px] font-mono text-slate-400">{strength.label}</span>
             </div>
+
+            {panel.password && panel.password.length < 12 && (
+              <span className="text-[11px] text-amber-400 mt-1.5 flex items-center gap-1">
+                <AlertCircle className="w-3 h-3 shrink-0" />
+                {language === 'fa' 
+                  ? `رمز عبور باید حداقل ۱۲ کاراکتر باشد (وارد شده: ${panel.password.length})` 
+                  : `Password must be at least 12 characters (${panel.password.length}/12)`}
+              </span>
+            )}
           </div>
 
           {/* Confirm Password */}
@@ -230,10 +239,17 @@ export const Step6WebPanelConfig: React.FC = () => {
             />
             <label htmlFor="enableTlsCheckbox" className="cursor-pointer">
               {language === 'fa'
-                ? 'صدور و فعال‌سازی خودکار گواهی امنیتی SSL/TLS معتبر (Let\'s Encrypt) برای پنل مدیریت وب'
-                : 'Automatically issue and bind Let\'s Encrypt SSL/TLS Certificate for Web Admin'}
+                ? 'صدور و فعال‌سازی خودکار گواهی SSL/TLS هنگام نصب (در صورت عدم انتخاب، به صورت دستی از پنل وب فعال می‌شود)'
+                : 'Automatically issue and bind SSL/TLS Certificate during install (if unchecked, obtain manually later)'}
             </label>
           </div>
+          {!panel.enableTls && (
+            <p role="alert" className="text-[11px] text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded px-2 py-1.5">
+              {language === 'fa'
+                ? 'هشدار: با غیرفعال بودن TLS، ورود به پنل وب (نام کاربری و رمز عبور) بدون رمزگذاری و روی HTTP ارسال می‌شود. پس از نصب هرچه زودتر TLS را فعال کنید و تا آن زمان از شبکه‌های نامطمئن وارد پنل نشوید.'
+                : 'Warning: with TLS off, web panel sign-in (username and password) is sent unencrypted over HTTP. Enable TLS right after installation and avoid signing in from untrusted networks until then.'}
+            </p>
+          )}
         </div>
       </div>
     </InstallerShell>

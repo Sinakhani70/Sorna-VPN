@@ -1527,12 +1527,13 @@ def certificate_key_type(path):
 
 def managed_domain_provider(domain):
     hostname=domain.lower().rstrip('.')
-    for suffix,provider in [('sslip.io','sslip'),('nip.io','nip'),('a-i.st','open-domain'),('a-i.sh','open-domain')]:
+    for suffix,provider in [('sslip.io','sslip'),('nip.io','nip'),('traefik.me','traefik'),('a-i.st','open-domain'),('a-i.sh','open-domain'),('duckdns.org','duckdns'),('dynu.net','dynu'),('freeddns.org','dynu'),('dynu.com','dynu'),('mywire.org','dynu')]:
         if hostname.endswith('.'+suffix):return {'baseDomain':suffix,'dnsProvider':provider}
     return None
 
 def managed_domain_result(p,settings):
-    provider=p.managed_domain_provider(settings.get('domain',''))
+    domain=settings.get('domain','')
+    provider=p.managed_domain_provider(domain) or ({'baseDomain':'.'.join(domain.split('.')[-2:]) if '.' in domain else domain,'dnsProvider':'custom'} if domain else None)
     rows=p.certificates(settings) if provider else []
     if not rows:return None
     item=rows[0]
@@ -1544,7 +1545,7 @@ def managed_domain_result(p,settings):
         tlsListenersActive=bool(set(settings.get('selectedProtocolIds',[]))-set(settings.get('disabledProtocolIds',[])) & {'vless-ws-tls','trojan-tls','ssh-tls','hysteria2'}))
 
 def provision_managed_domain(p,params):
-    if not isinstance(params,dict) or set(params)-{'serverId','publicIp','serverSlug','locationCode','challengeType','autoRenew','keyType','acmeProvider'}:raise ValueError('Invalid managed hostname request')
+    if not isinstance(params,dict) or set(params)-{'serverId','publicIp','serverSlug','locationCode','challengeType','autoRenew','keyType','acmeProvider','domain','hostname'}:raise ValueError('Invalid managed hostname request')
     with p.locked_state():
         settings=p.load('settings.json',{})
         if params.get('serverId')!=settings.get('nodeId','main'):raise ValueError('Managed hostname node mismatch')
@@ -1556,8 +1557,9 @@ def provision_managed_domain(p,params):
         key=params.get('keyType','ECC-P256');auto=params.get('autoRenew',True)
         choices={'RSA-2048':['--key-type','rsa','--rsa-key-size','2048'],'ECC-P256':['--key-type','ecdsa','--elliptic-curve','secp256r1'],'ECC-P384':['--key-type','ecdsa','--elliptic-curve','secp384r1']}
         if not isinstance(key,str) or key not in choices or type(auto) is not bool:raise ValueError('Invalid certificate options')
-        domain=settings.get('domain') or 'sorna-'+str(address).replace('.','-')+'.a-i.sh'
-        if not p.managed_domain_provider(domain):raise ValueError('Installed custom domain is preserved; use the custom domain certificate form')
+        req_domain=(params.get('domain') or params.get('hostname') or '').strip().lower().rstrip('.')
+        domain=req_domain or settings.get('domain') or ('sorna-'+str(address).replace('.','-')+'.a-i.sh')
+        if not req_domain and not p.managed_domain_provider(domain):raise ValueError('Installed custom domain is preserved; use the custom domain certificate form')
         if p.certificate_dns(domain,settings)!='verified':raise ValueError('Free hostname DNS does not match the selected server')
         pending=p.load('managed-domain-pending.json')
         if pending and (not isinstance(pending,dict) or pending.get('domain')!=domain or pending.get('nodeId')!=settings.get('nodeId','main')):raise ValueError('An unfinished certificate installation belongs to another domain or node; inspect before retrying')

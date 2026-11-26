@@ -21,7 +21,7 @@ import { Modal } from '../common/Modal';
 import {desktopBridge} from '../../services/desktopProvisioning';
 
 export const Step9Complete: React.FC = () => {
-  const { installerDraft, setExperience, setWindowsScreen, setWebScreen, createClient, language, isRtl } = useApp();
+  const { installerDraft, setExperience, setWindowsScreen, setWebScreen, setWebAuthenticated, createClient, language, isRtl, setToast } = useApp();
   const [showLogModal, setShowLogModal] = useState(false);
   const [showAddClientModal, setShowAddClientModal] = useState(false);
   const [newClientName, setNewClientName] = useState(language === 'fa' ? 'کاربر اول (First User)' : 'First User');
@@ -42,12 +42,36 @@ export const Step9Complete: React.FC = () => {
     });
   }, []);
 
-  const handleOpenWebPanel = () => {
-    setExperience('web-admin');
-    setWebScreen('dashboard');
+  const handleOpenWebPanel = async () => {
+    const bridge = desktopBridge();
+    let opened = false;
+    if (bridge?.openWebPanel) {
+      try {
+        await bridge.openWebPanel(webPanelUrl);
+        opened = true;
+        setToast?.(language === 'fa' ? 'پنل وب در مرورگر پیش‌فرض شما باز شد' : 'Web panel opened in your default browser');
+      } catch (err) {
+        console.warn('bridge.openWebPanel failed:', err);
+      }
+    }
+    if (!opened && typeof window !== 'undefined' && webPanelUrl) {
+      window.open(webPanelUrl, '_blank');
+      setToast?.(language === 'fa' ? 'پنل وب در تب جدید مرورگر باز شد' : 'Web panel opened in new tab');
+    }
   };
 
-  const handleOpenManagementApp = () => {
+  const handleOpenManagementApp = async () => {
+    const bridge = desktopBridge();
+    if (bridge?.openManagement) {
+      try {
+        await bridge.openManagement();
+        setToast?.(language === 'fa' ? 'نرم‌افزار مدیریت دسکتاپ اجرا شد' : 'Management app launched');
+        return;
+      } catch (err) {
+        console.warn('bridge.openManagement failed, switching in-app view:', err);
+      }
+    }
+    setWebAuthenticated(true);
     setExperience('windows-app');
     setWindowsScreen('dashboard');
   };
@@ -55,17 +79,22 @@ export const Step9Complete: React.FC = () => {
   const handleCreateClient = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newClientName) return;
-    await createClient({
-      name: newClientName,
-      trafficLimitGb: 0,
-      maxDevices: 0,
-      maxSessions: 0,
-      protocols: installerDraft.selectedProtocolIds
-    });
-    setShowAddClientModal(false);
-    // Transition to management clients view
-    setExperience('windows-app');
-    setWindowsScreen('clients');
+    try {
+      await createClient({
+        name: newClientName,
+        trafficLimitGb: 0,
+        maxDevices: 0,
+        maxSessions: 0,
+        protocols: installerDraft.selectedProtocolIds
+      });
+      setShowAddClientModal(false);
+      setToast?.(language === 'fa' ? `کاربر «${newClientName}» با موفقیت ایجاد شد` : `Client "${newClientName}" created successfully`);
+      setWebAuthenticated(true);
+      setExperience('windows-app');
+      setWindowsScreen('clients');
+    } catch (err) {
+      setToast?.(err instanceof Error ? err.message : String(err));
+    }
   };
 
   return (
@@ -199,8 +228,8 @@ export const Step9Complete: React.FC = () => {
           {/* Action 3: Create First Client */}
           <button
             type="button"
-            onClick={handleOpenManagementApp}
-            className="flex items-center justify-center gap-2 p-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 font-medium text-xs sm:text-sm border border-white/10 transition-all"
+            onClick={() => setShowAddClientModal(true)}
+            className="flex items-center justify-center gap-2 p-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 font-medium text-xs sm:text-sm border border-white/10 transition-all active:scale-[0.98]"
           >
             <UserPlus className="w-4 h-4 text-amber-400" />
             <span>{language === 'fa' ? 'ایجاد اولین کاربر' : 'Create First Client'}</span>

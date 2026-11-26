@@ -8,7 +8,7 @@ spec.loader.exec_module(plane)
 
 class ProviderTests(unittest.TestCase):
     def test_installed_public_domain_services_are_identified_by_exact_suffix(self):
-        for suffix,provider in [('sslip.io','sslip'),('nip.io','nip'),('a-i.st','open-domain'),('a-i.sh','open-domain')]:
+        for suffix,provider in [('sslip.io','sslip'),('nip.io','nip'),('traefik.me','traefik'),('a-i.st','open-domain'),('a-i.sh','open-domain'),('duckdns.org','duckdns'),('dynu.net','dynu'),('freeddns.org','dynu')]:
             with self.subTest(suffix=suffix):
                 self.assertEqual(plane.managed_domain_provider('SORNA-155-103-69-51.'+suffix.upper()+'.'),{'baseDomain':suffix,'dnsProvider':provider})
 

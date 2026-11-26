@@ -606,7 +606,7 @@ export const SettingsScreen: React.FC = () => {
                   <input
                     type="number"
                     value={panelPort}
-                    onChange={(e) => setPanelPort(parseInt(e.target.value) || 8443)}
+                    onChange={(e) => setPanelPort(parseInt(e.target.value) || 2055)}
                     min={1024}
                     max={65535}
                     className={`w-40 px-3.5 py-2.5 rounded-xl bg-[#0D1216] border font-mono text-xs text-white focus:outline-none ${

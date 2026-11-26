@@ -216,7 +216,10 @@ export class ManagedDomainService implements IManagedDomainService {
       throw err;
     }
 
-    const generatedHostname = this.generateUniqueHostname(params.locationCode, params.serverSlug);
+    const customDomain = (params.domain || params.hostname || '').trim().toLowerCase();
+    const generatedHostname = customDomain || this.generateUniqueHostname(params.locationCode, params.serverSlug);
+    const domainParts = generatedHostname.split('.');
+    const baseDomain = domainParts.length >= 2 ? domainParts.slice(-2).join('.') : MANAGED_BASE_DOMAIN;
 
     const managedDomain: ManagedDomain = {
       id: `mdom-${Date.now().toString(36)}`,
@@ -225,7 +228,7 @@ export class ManagedDomainService implements IManagedDomainService {
       hostname: generatedHostname,
       publicIp,
       ipVersion: publicIp.includes(':') ? 'v6' : 'v4',
-      baseDomain: MANAGED_BASE_DOMAIN,
+      baseDomain,
       dnsProvider: 'cloudflare',
       dnsRecordId: `rec_${Math.random().toString(36).substring(2, 10)}`,
       dnsZone: DEFAULT_MANAGED_ZONE,

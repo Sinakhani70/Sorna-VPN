@@ -96,6 +96,8 @@ export interface CreateManagedDomainParams {
   autoRenew?: boolean;
   keyType?: 'ECC-P256' | 'RSA-2048' | 'ECC-P384';
   acmeProvider?: 'Let\'s Encrypt' | 'ZeroSSL';
+  domain?: string;
+  hostname?: string;
 }
 
 export interface RegenerateHostnameParams {

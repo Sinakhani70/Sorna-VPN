@@ -764,7 +764,7 @@ def certificates(d):
         write(f'/etc/letsencrypt/live/{domain}/fullchain.pem',d['certificateMaterial']['fullchain'])
         write(f'/etc/letsencrypt/live/{domain}/privkey.pem',d['certificateMaterial']['privateKey'])
         return
-    if domain.endswith(('.sslip.io','.nip.io','.a-i.sh','.a-i.st')):
+    if domain.endswith(('.sslip.io','.nip.io','.traefik.me','.a-i.sh','.a-i.st','.duckdns.org','.dynu.net','.freeddns.org','.dynu.com','.mywire.org')):
         expected=ipaddress.ip_address(d['mainServer']['ip'])
         if not expected.is_global:raise ValueError('Free TLS hostname requires a public IP')
         addresses={ipaddress.ip_address(row[4][0]) for row in socket.getaddrinfo(domain,None,type=socket.SOCK_STREAM)}
@@ -901,6 +901,7 @@ def panel(d):
     write('/etc/systemd/system/sorna-agent.service.d/sorna-recovery.conf','[Unit]\nRequires=sorna-state-recovery.service\nAfter=sorna-state-recovery.service\n',0o644)
     unit('sorna-agent','/usr/bin/python3 /usr/local/lib/sorna/control_plane.py serve','Sorna control plane')
     domain=d['webPanel']['domain']
+    if domain and not re.fullmatch(r'(?=.{1,253}$)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}',domain):raise ValueError('Invalid panel domain')
     tls=(f' ssl;\n ssl_certificate /etc/letsencrypt/live/{domain}/fullchain.pem;\n ssl_certificate_key /etc/letsencrypt/live/{domain}/privkey.pem;' if d['webPanel']['enableTls'] else ';')
     write('/etc/nginx/conf.d/sorna.conf', f'server {{\n listen {d["webPanel"]["port"]}{tls}\n server_name {domain or "_"};\n root /var/www/sorna;\n location /.well-known/acme-challenge/ {{ root /var/www/html; }}\n location /api/ {{ proxy_pass http://127.0.0.1:8091; proxy_read_timeout 420s; proxy_set_header X-Forwarded-Proto $scheme; proxy_set_header X-Real-IP $remote_addr; }}\n location /cluster-sub/ {{ proxy_pass http://127.0.0.1:8091; proxy_read_timeout 150s; }}\n location /cluster-profile/ {{ proxy_pass http://127.0.0.1:8091; proxy_read_timeout 150s; }}\n location /profile/ {{ proxy_pass http://127.0.0.1:8091; }}\n location /sub/ {{ proxy_pass http://127.0.0.1:8091; }}\n location / {{ try_files $uri $uri/ /index.html; }}\n}}\n',0o644)
     web=pathlib.Path('/var/www/sorna');web.mkdir(parents=True,exist_ok=True)

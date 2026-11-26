@@ -68,13 +68,16 @@ def status(expected,job):
     if not source.is_file() or hashlib.sha256(source.read_bytes()).hexdigest()!=expected['sourceSha256']:raise ValueError('Provisioning source differs')
     result=subprocess.run(['systemctl','show','sorna-provision-'+expected['runId'],*['--property='+key for key in ['LoadState','ActiveState','Result','MainPID']]],capture_output=True,text=True,timeout=15)
     values=dict(line.split('=',1) for line in result.stdout.splitlines() if '=' in line)
-    if result.returncode and values.get('LoadState')!='not-found':raise RuntimeError('Cannot inspect the existing provisioning unit')
-    active=values.get('ActiveState') in ['active','activating','reloading','deactivating']
-    phase='pending' if active else 'unknown';events=[]
     if receipt.get('checkpointVersion') not in [None,1]:raise ValueError('Unsupported provisioning checkpoint version')
     journal=read_json(job/'status.json')
     if journal is None and receipt.get('checkpointVersion') is None:journal=read_json(WORKSPACE/'provision-status.json')
-    if journal and all(journal.get(key)==value for key,value in expected.items()):
+    matches=bool(journal and all(journal.get(key)==value for key,value in expected.items()))
+    if result.returncode and values.get('LoadState') not in ['not-found', None] and not matches:raise RuntimeError('Cannot inspect the existing provisioning unit')
+    pid=journal.get('pid') if matches else None
+    pid_alive=isinstance(pid,int) and pid>1 and os.path.exists(f'/proc/{pid}')
+    active=(values.get('ActiveState') in ['active','activating','reloading','deactivating']) or pid_alive
+    phase='pending' if active else 'unknown';events=[]
+    if matches:
         history=journal.get('events')
         if not isinstance(history,list) or not 1<=len(history)<=64:raise ValueError('Invalid provisioning history')
         previous=0
