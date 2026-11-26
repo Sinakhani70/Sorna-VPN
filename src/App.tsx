@@ -16,22 +16,24 @@ import { Step8Progress } from './components/installer/Step8Progress';
 import { Step9Complete } from './components/installer/Step9Complete';
 
 // Application Screens
-import { DashboardScreen } from './components/screens/DashboardScreen';
-import { ServersScreen } from './components/screens/ServersScreen';
-import { ClientsScreen } from './components/screens/ClientsScreen';
-import { ProtocolsScreen } from './components/screens/ProtocolsScreen';
-import { SubscriptionScreen } from './components/screens/SubscriptionScreen';
-import { RoutesScreen } from './components/screens/RoutesScreen';
-import { CountryRoutingScreen } from './components/screens/CountryRoutingScreen';
-import { TunnelsScreen } from './components/screens/TunnelsScreen';
-import { TrafficScreen } from './components/screens/TrafficScreen';
-import { CertificatesScreen } from './components/screens/CertificatesScreen';
-import { LogsScreen } from './components/screens/LogsScreen';
-import { SettingsScreen } from './components/screens/SettingsScreen';
-import { HelpCenterScreen } from './components/screens/HelpCenterScreen';
-import { MultiLocationScreen } from './components/screens/MultiLocationScreen';
+const DashboardScreen = React.lazy(() => import('./components/screens/DashboardScreen').then((m) => ({ default: m.DashboardScreen })));
+const ServersScreen = React.lazy(() => import('./components/screens/ServersScreen').then((m) => ({ default: m.ServersScreen })));
+const ClientsScreen = React.lazy(() => import('./components/screens/ClientsScreen').then((m) => ({ default: m.ClientsScreen })));
+const ProtocolsScreen = React.lazy(() => import('./components/screens/ProtocolsScreen').then((m) => ({ default: m.ProtocolsScreen })));
+const SubscriptionScreen = React.lazy(() => import('./components/screens/SubscriptionScreen').then((m) => ({ default: m.SubscriptionScreen })));
+const RoutesScreen = React.lazy(() => import('./components/screens/RoutesScreen').then((m) => ({ default: m.RoutesScreen })));
+const CountryRoutingScreen = React.lazy(() => import('./components/screens/CountryRoutingScreen').then((m) => ({ default: m.CountryRoutingScreen })));
+const TunnelsScreen = React.lazy(() => import('./components/screens/TunnelsScreen').then((m) => ({ default: m.TunnelsScreen })));
+const TrafficScreen = React.lazy(() => import('./components/screens/TrafficScreen').then((m) => ({ default: m.TrafficScreen })));
+const CertificatesScreen = React.lazy(() => import('./components/screens/CertificatesScreen').then((m) => ({ default: m.CertificatesScreen })));
+const LogsScreen = React.lazy(() => import('./components/screens/LogsScreen').then((m) => ({ default: m.LogsScreen })));
+const SettingsScreen = React.lazy(() => import('./components/screens/SettingsScreen').then((m) => ({ default: m.SettingsScreen })));
+const HelpCenterScreen = React.lazy(() => import('./components/screens/HelpCenterScreen').then((m) => ({ default: m.HelpCenterScreen })));
+const MultiLocationScreen = React.lazy(() => import('./components/screens/MultiLocationScreen').then((m) => ({ default: m.MultiLocationScreen })));
 import { WebLoginScreen } from './components/screens/WebLoginScreen';
 import { DesktopLoginScreen } from './components/screens/DesktopLoginScreen';
+
+const ScreenFallback: React.FC = () => (<div className="flex-1 p-6 text-sm text-slate-400 font-mono" role="status">Loading...</div>);
 
 const MainExperienceRouter: React.FC = () => {
   const { 
@@ -67,7 +69,7 @@ const MainExperienceRouter: React.FC = () => {
       {/* Experience 2: Windows Management Desktop App (13 Modules) */}
       {experience === 'windows-app' && !webAuthenticated && <DesktopLoginScreen />}
       {experience === 'windows-app' && webAuthenticated && (
-        <WindowsAppShell>
+        <WindowsAppShell><React.Suspense fallback={<ScreenFallback />}>
           {windowsScreen === 'dashboard' && <DashboardScreen />}
           {windowsScreen === 'servers' && <ServersScreen />}
           {windowsScreen === 'clients' && <ClientsScreen />}
@@ -81,7 +83,7 @@ const MainExperienceRouter: React.FC = () => {
           {windowsScreen === 'logs' && <LogsScreen />}
           {windowsScreen === 'settings' && <SettingsScreen />}
           {windowsScreen === 'help' && <HelpCenterScreen />}
-        </WindowsAppShell>
+        </React.Suspense></WindowsAppShell>
       )}
 
       {/* Experience 3: Web Administration Panel (15 Screens) */}
@@ -90,7 +92,7 @@ const MainExperienceRouter: React.FC = () => {
           {!webAuthenticated || webScreen === 'login' ? (
             <WebLoginScreen />
           ) : (
-            <WebAdminShell>
+            <WebAdminShell><React.Suspense fallback={<ScreenFallback />}>
               {webScreen === 'dashboard' && <DashboardScreen />}
               {webScreen === 'servers' && <ServersScreen />}
               {webScreen === 'clients' && <ClientsScreen />}
@@ -105,7 +107,7 @@ const MainExperienceRouter: React.FC = () => {
               {webScreen === 'logs' && <LogsScreen />}
               {webScreen === 'settings' && <SettingsScreen />}
               {webScreen === 'help' && <HelpCenterScreen />}
-            </WebAdminShell>
+            </React.Suspense></WebAdminShell>
           )}
         </>
       )}

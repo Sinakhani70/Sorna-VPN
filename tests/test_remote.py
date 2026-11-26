@@ -710,7 +710,7 @@ class ProvisioningTests(unittest.TestCase):
     def test_certificate_domain_cannot_escape_trusted_directory(self):
         with self.assertRaisesRegex(ValueError,'domain'):plane.certificates({'domain':'../../etc/shadow'})
     def test_missing_certificate_is_reported_and_cannot_be_renewed(self):
-        with patch.object(plane.pathlib.Path,'exists',return_value=False):
+        with tempfile.TemporaryDirectory() as tmp,patch.object(plane,'ROOT',pathlib.Path(tmp)),patch.object(plane.pathlib.Path,'exists',return_value=False):
             self.assertEqual(plane.certificates({'domain':'vpn.example.org'})[0]['status'],'Missing')
             with patch.object(plane,'recover_wireguard_state'),patch.object(plane,'recover_standalone_creations'),patch.object(plane,'load',side_effect=[{'domain':'vpn.example.org'},[]]),patch.object(plane,'command') as cmd:
                 with self.assertRaisesRegex(ValueError,'not found'):plane.rpc('renewCertificate',['vpn.example.org'])
@@ -756,7 +756,7 @@ class ProvisioningTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'accounting.*unavailable'):
                 plane.client_model({'protocols':['WIREGUARD'],'trafficLimitGb':10})
     def test_unknown_rpc_operation_never_runs_a_command(self):
-        with patch.object(plane,'load',return_value={}),patch.object(plane,'command') as cmd:
+        with tempfile.TemporaryDirectory() as tmp,patch.object(plane,'ROOT',pathlib.Path(tmp)),patch.object(plane,'load',return_value={}),patch.object(plane,'command') as cmd:
             with self.assertRaisesRegex(ValueError,'Unsupported'):plane.rpc('shell',['reboot'])
             cmd.assert_not_called()
     def test_disabled_wireguard_clients_are_not_added_to_xray(self):

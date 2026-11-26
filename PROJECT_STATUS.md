@@ -3,9 +3,9 @@
 ## 1. Baseline & Final Verification Metrics
 - **Backup**: Created and verified `artifacts/baseline-backup-20261014.zip` (544 files, ~11.3 MB).
 - **Git Repository**: Initialized, cleanly staged, and structured into atomic, recoverable commits on `master`.
-- **Node Test Suite**: **140/140 PASS** (0 failed, 0 skipped, 100% passing; increased from initial 119 baseline).
+- **Node Test Suite**: **154/154 PASS** (0 failed, 0 skipped; increased from initial 119 baseline).
 - **TypeScript Typecheck**: **0 errors** (`npm run lint` / `tsc --noEmit`).
-- **Python Test Suite**: **572 tests, 571 passed, 1 skipped, 0 failed** (`python -m unittest discover -s tests`).
+- **Python Test Suite**: **573 tests, 572 passed, 1 skipped, 0 failed** (run on WSL Ubuntu, Python 3.14).
 - **Production Bundle**: Built cleanly with Vite (`npm run build`). Output verified in `dist/`.
 - **Windows Installer Package**: Rebuilt and packaged cleanly with NSIS (`npm run package:win`). Output verified in `artifacts/windows/Sorna VPN Setup 0.0.0.exe`.
 - **Graphify**: Tool executable verified at `C:\Users\cena\.local\bin\graphify.exe`. Existing graph in `graphify-out/` verified.
@@ -54,5 +54,4 @@
 ## 3. Production Readiness Verdict
 **READY WITH EXPLICIT LIMITATIONS**
 All safe, automated engineering tasks, gap remediations, and regressions are complete and passing. Physical real-server end-to-end traffic and multi-node hardware deployments remain bounded by isolated staging validation requirements as detailed in `docs/PRODUCTION-READINESS.md`.
-
-
+- [x] **Phase 13: Audit-driven hardening** - Fixed the `zod` high-severity advisory (`npm audit fix`; remaining 6 moderate `minimatch` findings are build-time electron-builder tooling and need a breaking upgrade, deferred). Made two Python tests hermetic (they touched the real `/etc/sorna` on Linux). Lazy-loaded the 14 management screens in `src/App.tsx`, cutting the main bundle from 1.47 MB to 664 KB. Added `tests/desktop-hardening-modules.test.cjs` (12 tests: shared-subscription, cluster-registry, protocol-artifacts, certificate-distribution, registration-lock). Deferred: splitting `remote/control_plane.py` (4698 lines), frontend TypeScript service tests (needs a TS test runner), tunnel-renewal tests.

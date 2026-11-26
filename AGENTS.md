@@ -9,9 +9,9 @@
 - **Do Not Modify Remote Production Machines**: Real server provisioning or mutation requires disposable lab environments or explicit confirmation.
 
 ## 2. Test & Verification Baselines
-- **Node Test Suite**: `npm test` (`node --test tests/*.test.cjs`) — baseline 119 passing tests.
+- **Node Test Suite**: `npm test` (`node --test tests/*.test.cjs`) — baseline 154 passing tests.
 - **TypeScript Typecheck**: `npm run lint` (`tsc --noEmit`) — baseline 0 errors.
-- **Python Test Suite**: `python -m unittest discover -s tests -p "test_*.py"` — baseline 564 passing, 1 skipped.
+- **Python Test Suite**: `python -m unittest discover -s tests -p "test_*.py"` — baseline 573 passing, 1 skipped (run on Linux/WSL Ubuntu; Windows skips POSIX locking).
 - **Frontend Build**: `npm run build` (`vite build`).
 
 ## 3. Engineering Workflows
