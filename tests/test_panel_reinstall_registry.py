@@ -30,6 +30,21 @@ class PanelReinstallRegistry(unittest.TestCase):
                     with self.assertRaises(ValueError):p.panel(draft)
                 self.assertFalse([c for c in writer.call_args_list if c.args[0]=='/etc/nginx/conf.d/sorna.conf'])
 
+    def test_plain_http_on_the_tls_port_is_redirected_to_https_only_when_tls_is_enabled(self):
+        for tls,domain in [(True,'panel.example.com'),(False,'')]:
+            with tempfile.TemporaryDirectory() as folder:
+                root=pathlib.Path(folder)
+                (root/'settings.json').write_text(json.dumps({'ports':{'vless-reality':18443},'selectedProtocolIds':['vless-reality']}))
+                (root/'xray.json').write_text(json.dumps({'inbounds':[{'tag':'vless-reality'}]}))
+                (root/'disabled-inbounds.json').write_text('[]')
+                real_path=type(root)
+                def redirect(value):return root/'web' if str(value)=='/var/www/sorna' else real_path(value)
+                draft={'controlPlaneSource':'fixture','provisionSource':'fixture','ports':{'vless-reality':18443},'selectedProtocolIds':['vless-reality'],'dns':{},'mainServer':{'ip':'192.0.2.1'},'webPanel':{'username':'admin','password':'fixture-password','port':18445,'domain':domain,'enableTls':tls}}
+                with patch.object(p,'ROOT',root),patch.object(p.pathlib,'Path',side_effect=redirect),patch.object(p,'write') as writer,patch.object(p,'run'),patch.object(p,'unit'):
+                    p.panel(draft)
+                nginx=next(call.args[1] for call in writer.call_args_list if call.args[0]=='/etc/nginx/conf.d/sorna.conf')
+                self.assertEqual('error_page 497 =301 https://$host:$server_port$request_uri;' in nginx,tls)
+
     def check_reinstall(self,disabled):
         with tempfile.TemporaryDirectory() as folder:
             root=pathlib.Path(folder)
