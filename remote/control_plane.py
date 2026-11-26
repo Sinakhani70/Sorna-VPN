@@ -4553,6 +4553,12 @@ def _rpc(method,args):
             return True if method!='updateClient' else selected_wireguard_profiles(settings,current_client_profiles(settings,[found]))[0]
         raise ValueError('Unsupported live control-plane operation: '+method)
 
+class QuietServer(http.server.ThreadingHTTPServer):
+    # A browser that closes the connection mid-response is normal; do not log a traceback for it.
+    def handle_error(self,request,client_address):
+        if isinstance(sys.exc_info()[1],(BrokenPipeError,ConnectionResetError,ConnectionAbortedError)):return
+        super().handle_error(request,client_address)
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def respond(self,code,value,cookie=None):
@@ -4693,6 +4699,6 @@ if __name__=='__main__':
     else:
         with locked_state():recover_wireguard_state()
         threading.Thread(target=expire_clients,daemon=True).start()
-        http.server.ThreadingHTTPServer(('127.0.0.1',8091),Handler).serve_forever()
+        QuietServer(('127.0.0.1',8091),Handler).serve_forever()
 
 

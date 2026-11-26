@@ -65,4 +65,21 @@ class PanelReinstallRegistry(unittest.TestCase):
             nginx=next(call.args[1] for call in writer.call_args_list if call.args[0]=='/etc/nginx/conf.d/sorna.conf')
             self.assertIn('proxy_set_header X-Real-IP $remote_addr;',nginx)
 
+class QuietServerTest(unittest.TestCase):
+    def test_client_disconnects_are_silent_but_real_errors_are_still_reported(self):
+        cspec=importlib.util.spec_from_file_location('quiet_server_plane',pathlib.Path(__file__).parents[1]/'remote/control_plane.py')
+        plane=importlib.util.module_from_spec(cspec);cspec.loader.exec_module(plane)
+        server=plane.QuietServer.__new__(plane.QuietServer)
+        for error in (BrokenPipeError(),ConnectionResetError()):
+            try:raise error
+            except Exception:
+                with patch.object(plane.http.server.ThreadingHTTPServer,'handle_error') as base:
+                    server.handle_error(None,('127.0.0.1',1))
+                    base.assert_not_called()
+        try:raise ValueError('real failure')
+        except Exception:
+            with patch.object(plane.http.server.ThreadingHTTPServer,'handle_error') as base:
+                server.handle_error(None,('127.0.0.1',1))
+                base.assert_called_once()
+
 if __name__=='__main__':unittest.main()
