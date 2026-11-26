@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ClientWireguardTunnelSelect } from '../protocols/ClientWireguardTunnelSelect';
 import { protocolIdentity } from '../../services/protocolIdentity';
+import { defaultSshUsername } from '../../utils/sshUsername';
 import { isLiveServer, liveServerDetected } from '../../services/liveMode';
 import { useApp } from '../../context/AppContext';
 import { GlassCard } from '../common/GlassCard';
@@ -212,7 +213,7 @@ export const ClientsScreen: React.FC = () => {
       trojanPassword: newTrojanPassword || undefined,
       ssPassword: newSsPassword || undefined,
       expiresAt: initialExpiry,
-      sshUsername: newEnableSsh ? (newSshUsername || `usr_${newClientName.toLowerCase().replace(/[^a-z0-9]/g, '')}`) : undefined,
+      sshUsername: newEnableSsh ? (newSshUsername || defaultSshUsername(newClientName)) : undefined,
       sshPassword: newEnableSsh ? (newSshPassword || generateRandomPassword()) : undefined,
       sshInboundTag: newEnableSsh ? newSshInboundTag : undefined,
       wgPublicKey: newEnableWg&&!liveServerDetected() ? newWgPublicKey : undefined,
